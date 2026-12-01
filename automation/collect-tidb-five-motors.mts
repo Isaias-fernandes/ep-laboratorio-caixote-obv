@@ -178,7 +178,7 @@ async function okxInputs(asset: string) {
   const seen = new Set<string>();
   let cursor = '';
   let covered = false;
-  for (let page = 0; page < 40; page++) {
+  for (let page = 0; page < 90; page++) {
     const trades = await okx(`/api/v5/market/history-trades?instId=${spot}&limit=100` +
       (cursor ? '&after=' + encodeURIComponent(cursor) : ''));
     for (const trade of trades) {
@@ -196,7 +196,7 @@ async function okxInputs(asset: string) {
     const next = trades.at(-1).tradeId;
     if (!next || next === cursor) break;
     cursor = next;
-    await new Promise(resolve => setTimeout(resolve, 250));
+    await new Promise(resolve => setTimeout(resolve, 1600));
   }
   if (!covered) throw Error('Incomplete pair-level OKX taker trade history');
   if (klines.slice(-20).some(row => Number(row[9]) > Number(row[5]) * 1.001)) {
@@ -213,8 +213,13 @@ async function okxInputs(asset: string) {
 
 async function evaluate(asset: string) {
   const symbol = asset + 'USDT';
-  const useOkx = okxAssets.has(asset);
-  const [klines, ticker, depth, funding, oi] = useOkx ? await okxInputs(asset) : await binanceInputs(symbol);
+  let useOkx = okxAssets.has(asset);
+  const inputs = useOkx ? await okxInputs(asset) : await binanceInputs(symbol).catch(error => {
+    if (!error.message.startsWith('HTTP 451') || !['HYPE','WLFI','TRUMP'].includes(asset)) throw error;
+    useOkx = true;
+    return okxInputs(asset);
+  });
+  const [klines, ticker, depth, funding, oi] = inputs;
   if (!Array.isArray(klines) || klines.length !== 220 || !Array.isArray(oi) ||
       oi.length < 2 || !Array.isArray(depth.bids) || !depth.bids.length ||
       !Array.isArray(depth.asks) || !depth.asks.length) throw Error('Incomplete market data');
