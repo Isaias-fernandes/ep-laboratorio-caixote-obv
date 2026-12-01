@@ -1,0 +1,36 @@
+name: EP Five Motors TiDB Pilot
+
+on:
+  push:
+    paths:
+      - '.github/workflows/tidb-five-motors.yml'
+      - 'automation/collect-tidb-five-motors.mts'
+  workflow_dispatch:
+  schedule:
+    - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ep-tidb-five-motors
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+          sparse-checkout: automation/collect-tidb-five-motors.mts
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Evaluate five motors and write TiDB signals
+        env:
+          EP_SIGNAL_INGEST_TOKEN: ${{ secrets.EP_SIGNAL_INGEST_TOKEN }}
+        run: node automation/collect-tidb-five-motors.mts
