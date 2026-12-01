@@ -12,6 +12,7 @@ on:
       - 'automation/send-h1-batch.mjs'
       - 'automation/export-tidb-batch.mjs'
       - 'automation/send-intraday-batch.mjs'
+      - 'automation/collect-tidb-h1-pilot.mjs'
   workflow_dispatch:
     inputs:
       create_tables:
@@ -104,3 +105,25 @@ jobs:
             sleep $((attempt * 3))
           done
           exit 1
+
+  h1-pilot:
+    if: github.event_name != 'workflow_run'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          filter: blob:none
+          sparse-checkout: automation/collect-tidb-h1-pilot.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - name: Collect closed H1 candles in TiDB
+        env:
+          EP_SIGNAL_INGEST_TOKEN: ${{ secrets.EP_SIGNAL_INGEST_TOKEN }}
+        run: node automation/collect-tidb-h1-pilot.mjs
