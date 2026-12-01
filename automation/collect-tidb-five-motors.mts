@@ -265,6 +265,18 @@ async function evaluate(asset: string) {
 }
 
 const results = await Promise.allSettled(assets.map(evaluate));
+const evaluations = results.map((item, index) => {
+  const symbol = assets[index] + 'USDT';
+  const value = item.status === 'fulfilled' ? item.value : undefined;
+  return {
+    id: 'ep-tidb-motors-current:' + symbol, symbol, interval: '5m',
+    direction: value?.result.dir ?? 'UNKNOWN', score: value?.result.score ?? 0,
+    status: value ? (value.fingerprint.count >= 2 ? 'SIGNAL' : 'NO_SIGNAL') : 'INSUFFICIENT_DATA',
+    pattern: 'EP_ANALITICO_5_MOTORES_STATUS',
+    candle_time: value?.candleTime ?? observedAt, created_at: observedAt, updated_at: observedAt,
+    data: value ? { source: value.source, fingerprint: value.fingerprint } : {},
+  };
+});
 const signals = results.flatMap((item, index) => {
   const asset = assets[index];
   if (item.status === 'rejected') {
@@ -284,13 +296,11 @@ const signals = results.flatMap((item, index) => {
   }];
 });
 
-if (!results.some(item => item.status === 'fulfilled')) throw Error('No markets could be evaluated');
-if (signals.length) {
-  const receipt = await json(worker + '/ingest/h1', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ source: 'ep-lab-h1-v1', observedAt, candles: [], signals }),
-  });
-  if (!receipt.ok || receipt.storedSignals !== signals.length) throw Error('Unexpected TiDB acknowledgement');
-}
-console.log(`TiDB acknowledged ${signals.length} signals; ${results.filter(item => item.status === 'fulfilled').length}/10 evaluated`);
+const records = [...evaluations, ...signals];
+const receipt = await json(worker + '/ingest/h1', {
+  method: 'POST',
+  headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+  body: JSON.stringify({ source: 'ep-lab-h1-v1', observedAt, candles: [], signals: records }),
+});
+if (!receipt.ok || receipt.storedSignals !== records.length) throw Error('Unexpected TiDB acknowledgement');
+console.log(`TiDB acknowledged ${signals.length} signals and ${evaluations.length} evaluations; ${results.filter(item => item.status === 'fulfilled').length}/10 evaluated`);
