@@ -17,12 +17,12 @@ const quality=loadQuality(),qualityErrors=[];let qualityChanged=false;const h1Er
 const qualityUniverseChanged=quality.health?.expected!==SYMBOLS.length;
 const initialQuality=Object.values(quality.active);
 const old=read(OUT,{state:[],events:[]}),previous=new Map(old.state.map(s=>[s.symbol+'|'+s.interval,s]));
-const state=new Map(previous),events=new Map(old.events.map(e=>[e.id,e])),errors=[];
+const state=new Map(previous),events=new Map(old.events.map(e=>[e.id,e])),errors=[],catchup=[];
 const tasks=SYMBOLS.flatMap(symbol=>Object.keys(INTERVALS).map(interval=>({symbol,interval}))).sort((a,b)=>Number(!(a.symbol==='BTCUSDT'&&a.interval==='1h'))-Number(!(b.symbol==='BTCUSDT'&&b.interval==='1h')));
 let cursor=0,processed=0,recovered=0,btcReleased=false,releaseBtcReady;
 const btcReady=new Promise(resolve=>{releaseBtcReady=resolve;});
 function releaseBtc(){if(!btcReleased){btcReleased=true;releaseBtcReady();}}
-const candles=(symbol,interval,limit,now)=>fetchClosedCandles(symbol,interval,limit,now,INTERVALS[interval]);
+const candles=(symbol,interval,limit,now,window)=>fetchClosedCandles(symbol,interval,limit,now,INTERVALS[interval],undefined,window);
 async function worker(){while(cursor<tasks.length){
  const {symbol,interval}=tasks[cursor++],ms=INTERVALS[interval],now=Date.now(),lastClosed=Math.floor(now/ms)*ms-ms;
  if(interval==='1h'&&symbol!=='BTCUSDT')await btcReady;
@@ -30,8 +30,14 @@ async function worker(){while(cursor<tasks.length){
  const bootstrap=(interval==='15m'||(interval==='5m'&&selectionWindows(initialQuality).some(w=>w.symbol===symbol)))&&intraday.last[symbol+'|'+interval]==null;
  if(checkpoint!=null&&checkpoint>=lastClosed&&!bootstrap){if(symbol==='BTCUSDT'&&interval==='1h')releaseBtc();continue;}
  try{
-  const gap=checkpoint==null?1:Math.ceil((lastClosed-checkpoint)/ms),rows=await candles(symbol,interval,(interval==='1h'?qualityLimit(quality,symbol,Math.min(1000,Math.max(120,96+gap+2))):Math.min(1000,Math.max(120,96+gap+2))),now);
-  if(rows.at(-1)?.t<lastClosed)throw Error('Última vela indisponível');
+  const gap=checkpoint==null?1:Math.ceil((lastClosed-checkpoint)/ms);
+  // Advance a bounded chronological page with 95 warm-up candles; never skip a gap.
+  // H1 quality collection retains its existing current-window behavior.
+  const window=interval!=='1h'&&checkpoint!=null&&gap>904?{startTime:checkpoint-94*ms}:null;
+  if(window&&Object.keys(intraday.rows||{}).length>130000)throw Error('Fila intraday aguardando confirmação TiDB; recuperação pausada sem avançar checkpoint');
+  const limit=window?1000:(interval==='1h'?qualityLimit(quality,symbol,Math.min(1000,Math.max(120,96+gap+2))):Math.min(1000,Math.max(120,96+gap+2)));
+  const rows=await candles(symbol,interval,limit,now,window);
+  if(!window&&rows.at(-1)?.t<lastClosed)throw Error('Última vela indisponível');
   if(checkpoint!=null&&checkpoint>=lastClosed){if(interval==='5m'||interval==='15m')intradayInputs.push({symbol,interval,rows});continue;}
   if(checkpoint!=null&&rows[95]?.t>checkpoint+ms)throw Error('Lacuna excede janela de recuperação; checkpoint preservado');
   let pair=[...events.values()].filter(e=>e.symbol===symbol&&e.interval===interval&&(['PRE_SIGNAL','CONFIRMED'].includes(e.status)||e.data.trackingStatus==='COLLECTING'));
@@ -55,6 +61,7 @@ async function worker(){while(cursor<tasks.length){
   }:undefined;
   state.set(symbol+'|'+interval,{symbol,interval,candle_time:new Date(x.candleTime).toISOString(),observed_at:new Date(now).toISOString(),data:{...x,model:interval==='1h'?'H1_96_80':'EXPERIMENTAL_M5_M15',recoveredCandles:Math.max(0,count-1),...(h1Snapshot?{h1Snapshot}:{})}});
   processed++;recovered+=Math.max(0,count-1);
+  if(last.t<lastClosed)catchup.push({symbol,interval,through:new Date(last.t).toISOString(),remaining:Math.round((lastClosed-last.t)/ms)});
   if(interval==='1h'){try{collectQuality(quality,symbol,rows,new Date(now).toISOString(),{symbol});qualityChanged=true;}catch(e){qualityErrors.push({symbol,error:String(e)});}}
   if(parallel){try{collectParallel(parallel,symbol,interval,rows,ms,new Date(now).toISOString())}
     catch(e){parallelErrors.push({symbol,interval,error:String(e)})}}
@@ -72,7 +79,7 @@ for(const e of events.values()){const day=e.created_at.slice(0,10);if(!byDay.has
 fs.mkdirSync('data/live-history',{recursive:true});
 for(const [day,list] of byDay){const file=`data/live-history/${day}.json`,archive=read(file,{version:1,records:[]});const merged=new Map(archive.records.map(e=>[e.id,e]));for(const e of list)merged.set(e.id,e);writeJson(file,{version:1,updatedAt:new Date(Math.max(...[...merged.values()].map(e=>Date.parse(e.updated_at)))).toISOString(),records:[...merged.values()]})}
 const all=[...events.values()].filter(e=>Date.parse(e.updated_at)>=Date.now()-7*86400000||e.data.trackingStatus==='COLLECTING');
-const at=new Date().toISOString(),result={ok:errors.length===0,processed,total:tasks.length,recoveredCandles:recovered,repairedArchives,qualityErrors,errors,at};
+const at=new Date().toISOString(),result={ok:errors.length===0&&catchup.length===0,processed,total:tasks.length,recoveredCandles:recovered,repairedArchives,qualityErrors,errors,catchup,at};
 fs.writeFileSync(OUT,JSON.stringify({version:'lab-live-v1',intervals:Object.keys(INTERVALS),symbols:SYMBOLS.length,state:[...state.values()].filter(s=>SYMBOLS.includes(s.symbol)),events:all.sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at)),control:{last_finished_at:at,result},archive:{archived_at:at,location:'data/live-history/',verification:'committed_with_feed'}})+'\n');
 console.log(JSON.stringify({...result,events:all.length}));if(processed===0&&errors.length)process.exitCode=1;
 if(parallel){try{saveParallel(parallel,[...errors.map(e=>({...e,source:'coleta compartilhada'})),...parallelErrors],at)}catch(e){console.error('Histórico M6 paralelo não foi salvo:',String(e));process.exitCode=1}}
