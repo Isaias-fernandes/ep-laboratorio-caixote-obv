@@ -18,7 +18,7 @@ const qualityUniverseChanged=quality.health?.expected!==SYMBOLS.length;
 const initialQuality=Object.values(quality.active);
 const old=read(OUT,{state:[],events:[]}),previous=new Map(old.state.map(s=>[s.symbol+'|'+s.interval,s]));
 const state=new Map(previous),events=new Map(old.events.map(e=>[e.id,e])),errors=[];
-const tasks=SYMBOLS.flatMap(symbol=>Object.keys(INTERVALS).map(interval=>({symbol,interval}))).sort((a,b)=>Number(!(a.symbol==='BTCUSDT'&&a.interval==='1h'))-Number(!(b.symbol==='BTCUSDT'&&b.interval==='1h'));
+const tasks=SYMBOLS.flatMap(symbol=>Object.keys(INTERVALS).map(interval=>({symbol,interval}))).sort((a,b)=>Number(!(a.symbol==='BTCUSDT'&&a.interval==='1h'))-Number(!(b.symbol==='BTCUSDT'&&b.interval==='1h')));
 let cursor=0,processed=0,recovered=0,btcReleased=false,releaseBtcReady;
 const btcReady=new Promise(resolve=>{releaseBtcReady=resolve;});
 function releaseBtc(){if(!btcReleased){btcReleased=true;releaseBtcReady();}}
