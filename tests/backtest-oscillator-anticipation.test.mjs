@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {oscillatorSeries,backtestOscillators} from '../automation/backtest-oscillator-anticipation.mjs';
+const step=60000;const candles=Array.from({length:90},(_,i)=>{const close=i<65?100-i*.5:67.5+(i-65)*.8;return {t:i*step,close,high:close+.1,low:close-.1};});
+test('closed candle oscillator calculation is bounded and finite',()=>{const a=oscillatorSeries(candles);assert.equal(a[49],null);assert.ok(a.slice(50).every(x=>Object.values(x).every(Number.isFinite)&&x.rsi>=0&&x.rsi<=100));});
+test('backtest emits 20 cells per candidate and excludes open candles',()=>{const now=80*step;const rows=backtestOscillators(candles,{minutes:1,now});assert.ok(rows.length>0);assert.ok(rows.every(r=>r.signalAt<=now&&r.matrix.length===20));assert.deepEqual(rows,backtestOscillators(candles.slice(0,80),{minutes:1,now}));});
+test('gap resets warmup',()=>{assert.deepEqual(backtestOscillators(candles.slice(0,45).concat(candles.slice(46)),{minutes:1,now:100*step}),[]);});
