@@ -2,13 +2,15 @@ export function trackExperiment(e,candles,ms,horizonMs=96*3600000,now=Date.now()
   if(e.status==='CLOSED')return e;
   e.audit??={version:1,coverage:'COMPLETE',last:e.entryTime,observed:0,cells:Object.fromEntries([3,5,10,20,50].map(t=>[t,{outcome:'PENDING',target:t,stop:3}]))};
   const a=e.audit,end=e.entryTime+ms+horizonMs;
+  // Only new episodes receive the parallel matrix; never backfill partial history.
+  if(!a.stopMatrix && a.observed===0 && a.last===e.entryTime) a.stopMatrix={version:1,cells:Object.fromEntries([1,2,3,5].flatMap(stop=>[3,5,10,20,50].map(target=>[`${stop}:${target}`,{outcome:'PENDING',target,stop}])))};
   for(const c of candles.filter(c=>c.t>a.last&&c.t<end)){
     if(c.t!==a.last+ms)a.coverage='PARTIAL';
     a.observed++;a.last=c.t;e.lastPrice=c.c;e.lastProcessedMs=c.t;
     const buy=(e.direction||e.side)==='BUY',fav=buy?(c.h/e.entry-1)*100:(1-c.l/e.entry)*100,adv=buy?(c.l/e.entry-1)*100:(1-c.h/e.entry)*100;
     e.mfe=Math.max(e.mfe||0,fav);e.mae=Math.min(e.mae||0,adv);e.targets??={};e.targetTimes??={};
     for(const t of [3,5,10,20,50])if(fav>=t&&!e.targets[t]){e.targets[t]=true;e.targetTimes[t]=new Date(c.t+ms).toISOString();}
-    for(const cell of Object.values(a.cells)){
+    for(const cell of [...Object.values(a.cells),...Object.values(a.stopMatrix?.cells??{})]){
       if(cell.outcome!=='PENDING')continue;
       const opening=(buy?1:-1)*(c.o/e.entry-1)*100;
       if(opening<=-cell.stop)Object.assign(cell,{outcome:'STOP',time:c.t});
@@ -27,7 +29,7 @@ export function trackExperiment(e,candles,ms,horizonMs=96*3600000,now=Date.now()
   }
   if(now>=end){
     e.status='CLOSED';e.closedAt=new Date(now).toISOString();if(a.last+ms!==end)a.coverage='PARTIAL';
-    for(const cell of Object.values(a.cells))if(cell.outcome==='PENDING')cell.outcome=a.coverage==='COMPLETE'?'TIMEOUT':'INCOMPLETE';
+    for(const cell of [...Object.values(a.cells),...Object.values(a.stopMatrix?.cells??{})])if(cell.outcome==='PENDING')cell.outcome=a.coverage==='COMPLETE'?'TIMEOUT':'INCOMPLETE';
   }
   return e;
 }
