@@ -130,7 +130,7 @@ function motorFingerprint(x:any,dir:string,sc:number){
 const spotBase = 'https://data-api.binance.vision';
 const futuresBase = 'https://fapi.binance.com';
 const worker = 'https://ep-whale-api.isaiasf59.workers.dev';
-const assets = ['HYPE','WLFI','TRUMP','USDC','RLUSD','LIT','OKB','RE','XAUT','USDG'];
+const assets = ['HYPE','WLFI','TRUMP','JTO','JASMY','LIT','OKB','RE','W','STRK'];
 const observedAt = new Date().toISOString();
 const token = process.env.EP_SIGNAL_INGEST_TOKEN;
 if (!token) throw Error('Missing TiDB ingest token');
@@ -141,7 +141,7 @@ async function json(url: string, options: RequestInit = {}) {
   return reply.json();
 }
 
-const okxAssets = new Set(['LIT', 'OKB', 'RE', 'XAUT', 'USDG']);
+const okxAssets = new Set(['LIT', 'OKB', 'RE', 'JTO', 'JASMY', 'W', 'STRK']);
 
 async function binanceInputs(symbol: string) {
   return Promise.all([
