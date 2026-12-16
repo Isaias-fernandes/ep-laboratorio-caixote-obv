@@ -1,32 +1,32 @@
 {
-  "generatedAt": "2026-12-16T04:34:37.469Z",
+  "generatedAt": "2026-12-16T19:40:38.600Z",
   "labVersion": "candlestick-60-v2",
   "market": "CRIPTO",
   "timeframe": "H1",
   "horizonCandles": 96,
   "minimumScore": 80,
   "assetsTested": 25,
-  "totalSignals": 16916,
+  "totalSignals": 16960,
   "errors": [],
   "ranking": [
     {
       "pattern": "Deliberation",
       "direction": "SELL",
       "stars": 3,
-      "signals": 39,
-      "avgMfePct": 12.797,
-      "avgMaePct": -2.624,
-      "payoff": 4.88,
+      "signals": 40,
+      "avgMfePct": 12.659,
+      "avgMaePct": -2.631,
+      "payoff": 4.81,
       "obvConfirmPct": 0,
       "hitRates": {
-        "5": 82.1,
-        "10": 59,
-        "20": 17.9,
-        "30": 7.7,
+        "5": 82.5,
+        "10": 57.5,
+        "20": 17.5,
+        "30": 7.5,
         "50": 0
       },
       "hits": {
-        "5": 32,
+        "5": 33,
         "10": 23,
         "20": 7,
         "30": 3,
@@ -58,23 +58,47 @@
       }
     },
     {
-      "pattern": "Harami de baixa (Bearish Harami)",
+      "pattern": "Three Inside Down",
       "direction": "SELL",
-      "stars": 3,
-      "signals": 83,
-      "avgMfePct": 12.95,
-      "avgMaePct": -2.946,
-      "payoff": 4.4,
-      "obvConfirmPct": 73.5,
+      "stars": 4,
+      "signals": 78,
+      "avgMfePct": 11.248,
+      "avgMaePct": -3.566,
+      "payoff": 3.15,
+      "obvConfirmPct": 97.4,
       "hitRates": {
-        "5": 86.7,
-        "10": 51.8,
-        "20": 15.7,
-        "30": 7.2,
+        "5": 79.5,
+        "10": 51.3,
+        "20": 11.5,
+        "30": 5.1,
         "50": 0
       },
       "hits": {
-        "5": 72,
+        "5": 62,
+        "10": 40,
+        "20": 9,
+        "30": 4,
+        "50": 0
+      }
+    },
+    {
+      "pattern": "Harami de baixa (Bearish Harami)",
+      "direction": "SELL",
+      "stars": 3,
+      "signals": 84,
+      "avgMfePct": 12.899,
+      "avgMaePct": -2.923,
+      "payoff": 4.41,
+      "obvConfirmPct": 72.6,
+      "hitRates": {
+        "5": 86.9,
+        "10": 51.2,
+        "20": 15.5,
+        "30": 7.1,
+        "50": 0
+      },
+      "hits": {
+        "5": 73,
         "10": 43,
         "20": 13,
         "30": 6,
@@ -85,20 +109,20 @@
       "pattern": "Breakaway de baixa",
       "direction": "SELL",
       "stars": 4,
-      "signals": 48,
-      "avgMfePct": 11.726,
-      "avgMaePct": -3.339,
-      "payoff": 3.51,
-      "obvConfirmPct": 62.5,
+      "signals": 49,
+      "avgMfePct": 11.6,
+      "avgMaePct": -3.217,
+      "payoff": 3.61,
+      "obvConfirmPct": 63.3,
       "hitRates": {
-        "5": 85.4,
-        "10": 50,
-        "20": 12.5,
-        "30": 6.3,
+        "5": 85.7,
+        "10": 49,
+        "20": 12.2,
+        "30": 6.1,
         "50": 0
       },
       "hits": {
-        "5": 41,
+        "5": 42,
         "10": 24,
         "20": 6,
         "30": 3,
@@ -106,43 +130,19 @@
       }
     },
     {
-      "pattern": "Three Inside Down",
-      "direction": "SELL",
-      "stars": 4,
-      "signals": 76,
-      "avgMfePct": 11.229,
-      "avgMaePct": -3.621,
-      "payoff": 3.1,
-      "obvConfirmPct": 97.4,
-      "hitRates": {
-        "5": 78.9,
-        "10": 50,
-        "20": 11.8,
-        "30": 5.3,
-        "50": 0
-      },
-      "hits": {
-        "5": 60,
-        "10": 38,
-        "20": 9,
-        "30": 4,
-        "50": 0
-      }
-    },
-    {
       "pattern": "Gravestone Doji em resistência",
       "direction": "SELL",
       "stars": 4,
-      "signals": 43,
-      "avgMfePct": 12.228,
-      "avgMaePct": -3.103,
-      "payoff": 3.94,
-      "obvConfirmPct": 79.1,
+      "signals": 44,
+      "avgMfePct": 11.995,
+      "avgMaePct": -3.323,
+      "payoff": 3.61,
+      "obvConfirmPct": 79.5,
       "hitRates": {
-        "5": 74.4,
-        "10": 46.5,
-        "20": 11.6,
-        "30": 9.3,
+        "5": 72.7,
+        "10": 45.5,
+        "20": 11.4,
+        "30": 9.1,
         "50": 0
       },
       "hits": {
@@ -157,47 +157,23 @@
       "pattern": "Bearish Belt Hold",
       "direction": "SELL",
       "stars": 3,
-      "signals": 120,
-      "avgMfePct": 10.552,
-      "avgMaePct": -4.38,
-      "payoff": 2.41,
-      "obvConfirmPct": 86.7,
+      "signals": 121,
+      "avgMfePct": 10.524,
+      "avgMaePct": -4.356,
+      "payoff": 2.42,
+      "obvConfirmPct": 86.8,
       "hitRates": {
-        "5": 83.3,
-        "10": 45.8,
-        "20": 9.2,
+        "5": 83.5,
+        "10": 45.5,
+        "20": 9.1,
         "30": 1.7,
         "50": 0
       },
       "hits": {
-        "5": 100,
+        "5": 101,
         "10": 55,
         "20": 11,
         "30": 2,
-        "50": 0
-      }
-    },
-    {
-      "pattern": "Long-Legged Doji em topo",
-      "direction": "SELL",
-      "stars": 3,
-      "signals": 86,
-      "avgMfePct": 10.61,
-      "avgMaePct": -3.809,
-      "payoff": 2.79,
-      "obvConfirmPct": 54.7,
-      "hitRates": {
-        "5": 79.1,
-        "10": 43,
-        "20": 7,
-        "30": 3.5,
-        "50": 0
-      },
-      "hits": {
-        "5": 68,
-        "10": 37,
-        "20": 6,
-        "30": 3,
         "50": 0
       }
     },
@@ -226,23 +202,47 @@
       }
     },
     {
-      "pattern": "Meeting Lines de baixa",
+      "pattern": "Long-Legged Doji em topo",
       "direction": "SELL",
       "stars": 3,
-      "signals": 151,
-      "avgMfePct": 10.996,
-      "avgMaePct": -2.914,
-      "payoff": 3.77,
-      "obvConfirmPct": 74.8,
+      "signals": 87,
+      "avgMfePct": 10.572,
+      "avgMaePct": -3.798,
+      "payoff": 2.78,
+      "obvConfirmPct": 54,
       "hitRates": {
-        "5": 73.5,
-        "10": 42.4,
-        "20": 11.3,
-        "30": 6,
+        "5": 79.3,
+        "10": 42.5,
+        "20": 6.9,
+        "30": 3.4,
         "50": 0
       },
       "hits": {
-        "5": 111,
+        "5": 69,
+        "10": 37,
+        "20": 6,
+        "30": 3,
+        "50": 0
+      }
+    },
+    {
+      "pattern": "Meeting Lines de baixa",
+      "direction": "SELL",
+      "stars": 3,
+      "signals": 152,
+      "avgMfePct": 10.975,
+      "avgMaePct": -2.909,
+      "payoff": 3.77,
+      "obvConfirmPct": 75,
+      "hitRates": {
+        "5": 73.7,
+        "10": 42.1,
+        "20": 11.2,
+        "30": 5.9,
+        "50": 0
+      },
+      "hits": {
+        "5": 112,
         "10": 64,
         "20": 17,
         "30": 9,
@@ -253,21 +253,21 @@
       "pattern": "Shooting Star",
       "direction": "SELL",
       "stars": 4,
-      "signals": 242,
-      "avgMfePct": 11.506,
-      "avgMaePct": -3.274,
-      "payoff": 3.51,
-      "obvConfirmPct": 88.8,
+      "signals": 247,
+      "avgMfePct": 11.464,
+      "avgMaePct": -3.21,
+      "payoff": 3.57,
+      "obvConfirmPct": 89.1,
       "hitRates": {
-        "5": 74,
-        "10": 42.1,
-        "20": 15.3,
-        "30": 8.3,
+        "5": 74.5,
+        "10": 41.7,
+        "20": 15,
+        "30": 8.1,
         "50": 0
       },
       "hits": {
-        "5": 179,
-        "10": 102,
+        "5": 184,
+        "10": 103,
         "20": 37,
         "30": 20,
         "50": 0
@@ -277,23 +277,47 @@
       "pattern": "Evening Star",
       "direction": "SELL",
       "stars": 5,
-      "signals": 1067,
-      "avgMfePct": 10.687,
-      "avgMaePct": -3.573,
-      "payoff": 2.99,
-      "obvConfirmPct": 43.6,
+      "signals": 1077,
+      "avgMfePct": 10.672,
+      "avgMaePct": -3.546,
+      "payoff": 3.01,
+      "obvConfirmPct": 43.5,
       "hitRates": {
-        "5": 74.8,
-        "10": 41.8,
-        "20": 11.6,
-        "30": 4.7,
+        "5": 75,
+        "10": 41.6,
+        "20": 11.5,
+        "30": 4.6,
         "50": 0
       },
       "hits": {
-        "5": 798,
-        "10": 446,
+        "5": 808,
+        "10": 448,
         "20": 124,
         "30": 50,
+        "50": 0
+      }
+    },
+    {
+      "pattern": "Three-Line Strike de baixa",
+      "direction": "SELL",
+      "stars": 4,
+      "signals": 50,
+      "avgMfePct": 12.159,
+      "avgMaePct": -3.589,
+      "payoff": 3.39,
+      "obvConfirmPct": 92,
+      "hitRates": {
+        "5": 78,
+        "10": 40,
+        "20": 20,
+        "30": 8,
+        "50": 0
+      },
+      "hits": {
+        "5": 39,
+        "10": 20,
+        "20": 10,
+        "30": 4,
         "50": 0
       }
     },
@@ -301,20 +325,20 @@
       "pattern": "Dark Cloud Cover",
       "direction": "SELL",
       "stars": 4,
-      "signals": 94,
-      "avgMfePct": 9.825,
-      "avgMaePct": -3.804,
-      "payoff": 2.58,
-      "obvConfirmPct": 71.3,
+      "signals": 95,
+      "avgMfePct": 9.784,
+      "avgMaePct": -3.779,
+      "payoff": 2.59,
+      "obvConfirmPct": 71.6,
       "hitRates": {
-        "5": 85.1,
-        "10": 39.4,
+        "5": 85.3,
+        "10": 38.9,
         "20": 5.3,
         "30": 1.1,
         "50": 0
       },
       "hits": {
-        "5": 80,
+        "5": 81,
         "10": 37,
         "20": 5,
         "30": 1,
@@ -325,20 +349,20 @@
       "pattern": "Evening Doji Star",
       "direction": "SELL",
       "stars": 5,
-      "signals": 279,
-      "avgMfePct": 10.421,
-      "avgMaePct": -3.631,
+      "signals": 283,
+      "avgMfePct": 10.401,
+      "avgMaePct": -3.621,
       "payoff": 2.87,
-      "obvConfirmPct": 43,
+      "obvConfirmPct": 42.8,
       "hitRates": {
         "5": 74.2,
-        "10": 38.7,
-        "20": 10.4,
+        "10": 38.2,
+        "20": 10.2,
         "30": 3.9,
         "50": 0
       },
       "hits": {
-        "5": 207,
+        "5": 210,
         "10": 108,
         "20": 29,
         "30": 11,
@@ -346,48 +370,24 @@
       }
     },
     {
-      "pattern": "Three-Line Strike de baixa",
-      "direction": "SELL",
-      "stars": 4,
-      "signals": 52,
-      "avgMfePct": 11.993,
-      "avgMaePct": -3.696,
-      "payoff": 3.24,
-      "obvConfirmPct": 92.3,
-      "hitRates": {
-        "5": 78.8,
-        "10": 38.5,
-        "20": 19.2,
-        "30": 7.7,
-        "50": 0
-      },
-      "hits": {
-        "5": 41,
-        "10": 20,
-        "20": 10,
-        "30": 4,
-        "50": 0
-      }
-    },
-    {
       "pattern": "Three Outside Down",
       "direction": "SELL",
       "stars": 5,
-      "signals": 579,
-      "avgMfePct": 10.327,
-      "avgMaePct": -3.574,
-      "payoff": 2.89,
-      "obvConfirmPct": 55.4,
+      "signals": 584,
+      "avgMfePct": 10.304,
+      "avgMaePct": -3.575,
+      "payoff": 2.88,
+      "obvConfirmPct": 55.3,
       "hitRates": {
         "5": 68.2,
-        "10": 36.8,
-        "20": 12.1,
-        "30": 5.9,
+        "10": 37,
+        "20": 12,
+        "30": 5.8,
         "50": 0
       },
       "hits": {
-        "5": 395,
-        "10": 213,
+        "5": 398,
+        "10": 216,
         "20": 70,
         "30": 34,
         "50": 0
@@ -397,15 +397,15 @@
       "pattern": "Hanging Man",
       "direction": "SELL",
       "stars": 4,
-      "signals": 231,
-      "avgMfePct": 10.571,
-      "avgMaePct": -3.284,
-      "payoff": 3.22,
-      "obvConfirmPct": 91.3,
+      "signals": 232,
+      "avgMfePct": 10.538,
+      "avgMaePct": -3.295,
+      "payoff": 3.2,
+      "obvConfirmPct": 91.4,
       "hitRates": {
-        "5": 78.8,
-        "10": 36.4,
-        "20": 11.7,
+        "5": 78.4,
+        "10": 36.2,
+        "20": 11.6,
         "30": 5.2,
         "50": 0
       },
@@ -421,21 +421,21 @@
       "pattern": "Engolfo de baixa (Bearish Engulfing)",
       "direction": "SELL",
       "stars": 5,
-      "signals": 1294,
-      "avgMfePct": 10.325,
-      "avgMaePct": -3.595,
-      "payoff": 2.87,
+      "signals": 1305,
+      "avgMfePct": 10.289,
+      "avgMaePct": -3.578,
+      "payoff": 2.88,
       "obvConfirmPct": 32.5,
       "hitRates": {
         "5": 70.1,
-        "10": 36.4,
-        "20": 12.4,
+        "10": 36.2,
+        "20": 12.3,
         "30": 6,
         "50": 0
       },
       "hits": {
-        "5": 907,
-        "10": 471,
+        "5": 915,
+        "10": 473,
         "20": 161,
         "30": 78,
         "50": 0
@@ -469,21 +469,21 @@
       "pattern": "Tweezer Top",
       "direction": "SELL",
       "stars": 4,
-      "signals": 916,
-      "avgMfePct": 9.925,
-      "avgMaePct": -3.447,
-      "payoff": 2.88,
-      "obvConfirmPct": 85,
+      "signals": 924,
+      "avgMfePct": 9.899,
+      "avgMaePct": -3.456,
+      "payoff": 2.86,
+      "obvConfirmPct": 85.1,
       "hitRates": {
-        "5": 69.8,
-        "10": 35.4,
-        "20": 10.3,
-        "30": 4.3,
+        "5": 69.9,
+        "10": 35.2,
+        "20": 10.2,
+        "30": 4.2,
         "50": 0
       },
       "hits": {
-        "5": 639,
-        "10": 324,
+        "5": 646,
+        "10": 325,
         "20": 94,
         "30": 39,
         "50": 0
@@ -493,21 +493,21 @@
       "pattern": "Separating Lines de baixa",
       "direction": "SELL",
       "stars": 4,
-      "signals": 1744,
-      "avgMfePct": 8.912,
-      "avgMaePct": -3.548,
-      "payoff": 2.51,
-      "obvConfirmPct": 94.3,
+      "signals": 1740,
+      "avgMfePct": 8.935,
+      "avgMaePct": -3.546,
+      "payoff": 2.52,
+      "obvConfirmPct": 94.4,
       "hitRates": {
-        "5": 62.8,
-        "10": 30,
+        "5": 63.1,
+        "10": 30.3,
         "20": 9,
         "30": 3.7,
         "50": 0
       },
       "hits": {
-        "5": 1095,
-        "10": 524,
+        "5": 1098,
+        "10": 527,
         "20": 157,
         "30": 65,
         "50": 0
@@ -517,20 +517,20 @@
       "pattern": "Ladder Bottom",
       "direction": "BUY",
       "stars": 4,
-      "signals": 76,
-      "avgMfePct": 6.782,
-      "avgMaePct": -7.45,
-      "payoff": 0.91,
-      "obvConfirmPct": 2.6,
+      "signals": 73,
+      "avgMfePct": 6.94,
+      "avgMaePct": -7.468,
+      "payoff": 0.93,
+      "obvConfirmPct": 2.7,
       "hitRates": {
-        "5": 50,
-        "10": 27.6,
-        "20": 1.3,
+        "5": 50.7,
+        "10": 28.8,
+        "20": 1.4,
         "30": 0,
         "50": 0
       },
       "hits": {
-        "5": 38,
+        "5": 37,
         "10": 21,
         "20": 1,
         "30": 0,
@@ -541,21 +541,21 @@
       "pattern": "Identical Three Crows",
       "direction": "SELL",
       "stars": 4,
-      "signals": 1074,
-      "avgMfePct": 8.124,
-      "avgMaePct": -3.651,
-      "payoff": 2.22,
+      "signals": 1071,
+      "avgMfePct": 8.226,
+      "avgMaePct": -3.646,
+      "payoff": 2.26,
       "obvConfirmPct": 99.6,
       "hitRates": {
-        "5": 58.8,
-        "10": 27,
+        "5": 59.6,
+        "10": 27.8,
         "20": 5.8,
         "30": 2.9,
         "50": 0
       },
       "hits": {
-        "5": 631,
-        "10": 290,
+        "5": 638,
+        "10": 298,
         "20": 62,
         "30": 31,
         "50": 0
@@ -565,16 +565,16 @@
       "pattern": "Three Black Crows",
       "direction": "SELL",
       "stars": 5,
-      "signals": 54,
-      "avgMfePct": 9.175,
-      "avgMaePct": -3.109,
-      "payoff": 2.95,
-      "obvConfirmPct": 88.9,
+      "signals": 53,
+      "avgMfePct": 9.269,
+      "avgMaePct": -3.094,
+      "payoff": 3,
+      "obvConfirmPct": 88.7,
       "hitRates": {
-        "5": 74.1,
-        "10": 25.9,
-        "20": 7.4,
-        "30": 5.6,
+        "5": 75.5,
+        "10": 26.4,
+        "20": 7.5,
+        "30": 5.7,
         "50": 0
       },
       "hits": {
@@ -586,48 +586,48 @@
       }
     },
     {
-      "pattern": "Concealing Baby Swallow",
-      "direction": "BUY",
+      "pattern": "Mat Hold de baixa",
+      "direction": "SELL",
       "stars": 4,
-      "signals": 126,
-      "avgMfePct": 6.157,
-      "avgMaePct": -7.408,
-      "payoff": 0.83,
-      "obvConfirmPct": 23,
+      "signals": 8,
+      "avgMfePct": 10.301,
+      "avgMaePct": -2.633,
+      "payoff": 3.91,
+      "obvConfirmPct": 100,
       "hitRates": {
-        "5": 49.2,
-        "10": 20.6,
-        "20": 0.8,
+        "5": 75,
+        "10": 25,
+        "20": 12.5,
         "30": 0,
         "50": 0
       },
       "hits": {
-        "5": 62,
-        "10": 26,
+        "5": 6,
+        "10": 2,
         "20": 1,
         "30": 0,
         "50": 0
       }
     },
     {
-      "pattern": "Mat Hold de baixa",
-      "direction": "SELL",
+      "pattern": "Concealing Baby Swallow",
+      "direction": "BUY",
       "stars": 4,
-      "signals": 10,
-      "avgMfePct": 9.969,
-      "avgMaePct": -3.447,
-      "payoff": 2.89,
-      "obvConfirmPct": 100,
+      "signals": 123,
+      "avgMfePct": 6.235,
+      "avgMaePct": -7.418,
+      "payoff": 0.84,
+      "obvConfirmPct": 23.6,
       "hitRates": {
-        "5": 80,
-        "10": 20,
-        "20": 10,
+        "5": 49.6,
+        "10": 21.1,
+        "20": 0.8,
         "30": 0,
         "50": 0
       },
       "hits": {
-        "5": 8,
-        "10": 2,
+        "5": 61,
+        "10": 26,
         "20": 1,
         "30": 0,
         "50": 0
@@ -637,46 +637,22 @@
       "pattern": "Bullish Belt Hold",
       "direction": "BUY",
       "stars": 3,
-      "signals": 130,
-      "avgMfePct": 5.667,
-      "avgMaePct": -7.906,
+      "signals": 129,
+      "avgMfePct": 5.671,
+      "avgMaePct": -7.917,
       "payoff": 0.72,
-      "obvConfirmPct": 79.2,
+      "obvConfirmPct": 79.8,
       "hitRates": {
-        "5": 55.4,
-        "10": 13.1,
+        "5": 55,
+        "10": 13.2,
         "20": 0,
         "30": 0,
         "50": 0
       },
       "hits": {
-        "5": 72,
+        "5": 71,
         "10": 17,
         "20": 0,
-        "30": 0,
-        "50": 0
-      }
-    },
-    {
-      "pattern": "Harami de alta (Bullish Harami)",
-      "direction": "BUY",
-      "stars": 3,
-      "signals": 110,
-      "avgMfePct": 5.27,
-      "avgMaePct": -9.907,
-      "payoff": 0.53,
-      "obvConfirmPct": 45.5,
-      "hitRates": {
-        "5": 44.5,
-        "10": 12.7,
-        "20": 0.9,
-        "30": 0,
-        "50": 0
-      },
-      "hits": {
-        "5": 49,
-        "10": 14,
-        "20": 1,
         "30": 0,
         "50": 0
       }
@@ -706,49 +682,49 @@
       }
     },
     {
-      "pattern": "Long-Legged Doji em fundo",
+      "pattern": "Harami de alta (Bullish Harami)",
       "direction": "BUY",
       "stars": 3,
-      "signals": 123,
-      "avgMfePct": 5.022,
-      "avgMaePct": -8.321,
-      "payoff": 0.6,
-      "obvConfirmPct": 42.3,
+      "signals": 112,
+      "avgMfePct": 5.105,
+      "avgMaePct": -9.893,
+      "payoff": 0.52,
+      "obvConfirmPct": 48.2,
       "hitRates": {
-        "5": 43.1,
-        "10": 11.4,
-        "20": 1.6,
+        "5": 42,
+        "10": 11.6,
+        "20": 0.9,
         "30": 0,
         "50": 0
       },
       "hits": {
-        "5": 53,
-        "10": 14,
-        "20": 2,
+        "5": 47,
+        "10": 13,
+        "20": 1,
         "30": 0,
         "50": 0
       }
     },
     {
-      "pattern": "Unique Three River Bottom",
+      "pattern": "Long-Legged Doji em fundo",
       "direction": "BUY",
       "stars": 3,
-      "signals": 287,
-      "avgMfePct": 4.89,
-      "avgMaePct": -10.267,
-      "payoff": 0.48,
-      "obvConfirmPct": 61.7,
+      "signals": 122,
+      "avgMfePct": 5.021,
+      "avgMaePct": -8.365,
+      "payoff": 0.6,
+      "obvConfirmPct": 41.8,
       "hitRates": {
-        "5": 38.7,
-        "10": 11.1,
-        "20": 0.3,
+        "5": 42.6,
+        "10": 11.5,
+        "20": 1.6,
         "30": 0,
         "50": 0
       },
       "hits": {
-        "5": 111,
-        "10": 32,
-        "20": 1,
+        "5": 52,
+        "10": 14,
+        "20": 2,
         "30": 0,
         "50": 0
       }
@@ -757,22 +733,70 @@
       "pattern": "Three Outside Up",
       "direction": "BUY",
       "stars": 5,
-      "signals": 647,
-      "avgMfePct": 4.548,
-      "avgMaePct": -9.08,
+      "signals": 650,
+      "avgMfePct": 4.553,
+      "avgMaePct": -9.062,
       "payoff": 0.5,
-      "obvConfirmPct": 51.2,
+      "obvConfirmPct": 51.4,
       "hitRates": {
-        "5": 32,
+        "5": 32.2,
         "10": 10.8,
         "20": 1.2,
         "30": 0,
         "50": 0
       },
       "hits": {
-        "5": 207,
+        "5": 209,
         "10": 70,
         "20": 8,
+        "30": 0,
+        "50": 0
+      }
+    },
+    {
+      "pattern": "Unique Three River Bottom",
+      "direction": "BUY",
+      "stars": 3,
+      "signals": 286,
+      "avgMfePct": 4.831,
+      "avgMaePct": -10.294,
+      "payoff": 0.47,
+      "obvConfirmPct": 62.6,
+      "hitRates": {
+        "5": 37.8,
+        "10": 10.5,
+        "20": 0.3,
+        "30": 0,
+        "50": 0
+      },
+      "hits": {
+        "5": 108,
+        "10": 30,
+        "20": 1,
+        "30": 0,
+        "50": 0
+      }
+    },
+    {
+      "pattern": "Engolfo de alta (Bullish Engulfing)",
+      "direction": "BUY",
+      "stars": 5,
+      "signals": 1755,
+      "avgMfePct": 4.409,
+      "avgMaePct": -8.966,
+      "payoff": 0.49,
+      "obvConfirmPct": 28.1,
+      "hitRates": {
+        "5": 33,
+        "10": 10,
+        "20": 0.5,
+        "30": 0,
+        "50": 0
+      },
+      "hits": {
+        "5": 580,
+        "10": 176,
+        "20": 9,
         "30": 0,
         "50": 0
       }
@@ -781,14 +805,14 @@
       "pattern": "Three Inside Up",
       "direction": "BUY",
       "stars": 4,
-      "signals": 79,
-      "avgMfePct": 4.372,
-      "avgMaePct": -8.572,
-      "payoff": 0.51,
-      "obvConfirmPct": 91.1,
+      "signals": 83,
+      "avgMfePct": 4.257,
+      "avgMaePct": -8.541,
+      "payoff": 0.5,
+      "obvConfirmPct": 91.6,
       "hitRates": {
-        "5": 31.6,
-        "10": 10.1,
+        "5": 30.1,
+        "10": 9.6,
         "20": 0,
         "30": 0,
         "50": 0
@@ -802,25 +826,25 @@
       }
     },
     {
-      "pattern": "Engolfo de alta (Bullish Engulfing)",
+      "pattern": "Bullish Marubozu",
       "direction": "BUY",
-      "stars": 5,
-      "signals": 1765,
-      "avgMfePct": 4.4,
-      "avgMaePct": -8.953,
+      "stars": 4,
+      "signals": 124,
+      "avgMfePct": 3.727,
+      "avgMaePct": -7.678,
       "payoff": 0.49,
-      "obvConfirmPct": 27.8,
+      "obvConfirmPct": 95.2,
       "hitRates": {
-        "5": 32.9,
-        "10": 10,
-        "20": 0.5,
+        "5": 27.4,
+        "10": 8.9,
+        "20": 0,
         "30": 0,
         "50": 0
       },
       "hits": {
-        "5": 581,
-        "10": 177,
-        "20": 9,
+        "5": 34,
+        "10": 11,
+        "20": 0,
         "30": 0,
         "50": 0
       }
@@ -829,15 +853,15 @@
       "pattern": "Martelo invertido (Inverted Hammer)",
       "direction": "BUY",
       "stars": 3,
-      "signals": 80,
-      "avgMfePct": 5.192,
-      "avgMaePct": -9.472,
-      "payoff": 0.55,
-      "obvConfirmPct": 66.3,
+      "signals": 83,
+      "avgMfePct": 5.07,
+      "avgMaePct": -9.389,
+      "payoff": 0.54,
+      "obvConfirmPct": 67.5,
       "hitRates": {
-        "5": 43.8,
-        "10": 8.8,
-        "20": 2.5,
+        "5": 42.2,
+        "10": 8.4,
+        "20": 2.4,
         "30": 0,
         "50": 0
       },
@@ -850,42 +874,18 @@
       }
     },
     {
-      "pattern": "Bullish Marubozu",
-      "direction": "BUY",
-      "stars": 4,
-      "signals": 126,
-      "avgMfePct": 3.736,
-      "avgMaePct": -7.666,
-      "payoff": 0.49,
-      "obvConfirmPct": 93.7,
-      "hitRates": {
-        "5": 27.8,
-        "10": 8.7,
-        "20": 0,
-        "30": 0,
-        "50": 0
-      },
-      "hits": {
-        "5": 35,
-        "10": 11,
-        "20": 0,
-        "30": 0,
-        "50": 0
-      }
-    },
-    {
       "pattern": "Dragonfly Doji em suporte",
       "direction": "BUY",
       "stars": 4,
-      "signals": 37,
-      "avgMfePct": 5.148,
-      "avgMaePct": -10.347,
-      "payoff": 0.5,
-      "obvConfirmPct": 45.9,
+      "signals": 36,
+      "avgMfePct": 5.18,
+      "avgMaePct": -10.522,
+      "payoff": 0.49,
+      "obvConfirmPct": 44.4,
       "hitRates": {
-        "5": 43.2,
-        "10": 8.1,
-        "20": 2.7,
+        "5": 44.4,
+        "10": 8.3,
+        "20": 2.8,
         "30": 0,
         "50": 0
       },
@@ -925,21 +925,21 @@
       "pattern": "Morning Star",
       "direction": "BUY",
       "stars": 5,
-      "signals": 1286,
-      "avgMfePct": 4.201,
-      "avgMaePct": -8.59,
+      "signals": 1284,
+      "avgMfePct": 4.186,
+      "avgMaePct": -8.585,
       "payoff": 0.49,
-      "obvConfirmPct": 38.8,
+      "obvConfirmPct": 39.2,
       "hitRates": {
         "5": 32.3,
-        "10": 7.6,
+        "10": 7.4,
         "20": 0.2,
         "30": 0,
         "50": 0
       },
       "hits": {
-        "5": 416,
-        "10": 98,
+        "5": 415,
+        "10": 95,
         "20": 3,
         "30": 0,
         "50": 0
@@ -949,14 +949,14 @@
       "pattern": "Harami Cross de alta",
       "direction": "BUY",
       "stars": 4,
-      "signals": 60,
-      "avgMfePct": 3.994,
-      "avgMaePct": -10.885,
+      "signals": 59,
+      "avgMfePct": 4.013,
+      "avgMaePct": -10.973,
       "payoff": 0.37,
-      "obvConfirmPct": 45,
+      "obvConfirmPct": 45.8,
       "hitRates": {
-        "5": 28.3,
-        "10": 6.7,
+        "5": 28.8,
+        "10": 6.8,
         "20": 0,
         "30": 0,
         "50": 0
@@ -970,38 +970,14 @@
       }
     },
     {
-      "pattern": "Morning Doji Star",
-      "direction": "BUY",
-      "stars": 5,
-      "signals": 364,
-      "avgMfePct": 4.065,
-      "avgMaePct": -8.555,
-      "payoff": 0.48,
-      "obvConfirmPct": 35.7,
-      "hitRates": {
-        "5": 32.7,
-        "10": 6.6,
-        "20": 0,
-        "30": 0,
-        "50": 0
-      },
-      "hits": {
-        "5": 119,
-        "10": 24,
-        "20": 0,
-        "30": 0,
-        "50": 0
-      }
-    },
-    {
       "pattern": "Tweezer Bottom",
       "direction": "BUY",
       "stars": 4,
       "signals": 1006,
-      "avgMfePct": 3.905,
-      "avgMaePct": -8.539,
+      "avgMfePct": 3.896,
+      "avgMaePct": -8.548,
       "payoff": 0.46,
-      "obvConfirmPct": 81.1,
+      "obvConfirmPct": 81.4,
       "hitRates": {
         "5": 29,
         "10": 6.6,
@@ -1018,17 +994,41 @@
       }
     },
     {
+      "pattern": "Morning Doji Star",
+      "direction": "BUY",
+      "stars": 5,
+      "signals": 367,
+      "avgMfePct": 4.048,
+      "avgMaePct": -8.54,
+      "payoff": 0.47,
+      "obvConfirmPct": 36,
+      "hitRates": {
+        "5": 32.4,
+        "10": 6.5,
+        "20": 0,
+        "30": 0,
+        "50": 0
+      },
+      "hits": {
+        "5": 119,
+        "10": 24,
+        "20": 0,
+        "30": 0,
+        "50": 0
+      }
+    },
+    {
       "pattern": "Three White Soldiers",
       "direction": "BUY",
       "stars": 5,
-      "signals": 51,
-      "avgMfePct": 4.069,
-      "avgMaePct": -6.686,
-      "payoff": 0.61,
-      "obvConfirmPct": 90.2,
+      "signals": 52,
+      "avgMfePct": 4.071,
+      "avgMaePct": -6.561,
+      "payoff": 0.62,
+      "obvConfirmPct": 90.4,
       "hitRates": {
-        "5": 37.3,
-        "10": 5.9,
+        "5": 36.5,
+        "10": 5.8,
         "20": 0,
         "30": 0,
         "50": 0
@@ -1042,17 +1042,41 @@
       }
     },
     {
+      "pattern": "Matching Low",
+      "direction": "BUY",
+      "stars": 3,
+      "signals": 121,
+      "avgMfePct": 3.923,
+      "avgMaePct": -8.758,
+      "payoff": 0.45,
+      "obvConfirmPct": 6.6,
+      "hitRates": {
+        "5": 28.9,
+        "10": 5.8,
+        "20": 0,
+        "30": 0,
+        "50": 0
+      },
+      "hits": {
+        "5": 35,
+        "10": 7,
+        "20": 0,
+        "30": 0,
+        "50": 0
+      }
+    },
+    {
       "pattern": "Martelo (Hammer)",
       "direction": "BUY",
       "stars": 4,
-      "signals": 248,
-      "avgMfePct": 3.843,
-      "avgMaePct": -9.255,
+      "signals": 247,
+      "avgMfePct": 3.858,
+      "avgMaePct": -9.241,
       "payoff": 0.42,
       "obvConfirmPct": 80.2,
       "hitRates": {
-        "5": 30.2,
-        "10": 5.6,
+        "5": 30.4,
+        "10": 5.7,
         "20": 0,
         "30": 0,
         "50": 0
@@ -1060,30 +1084,6 @@
       "hits": {
         "5": 75,
         "10": 14,
-        "20": 0,
-        "30": 0,
-        "50": 0
-      }
-    },
-    {
-      "pattern": "Matching Low",
-      "direction": "BUY",
-      "stars": 3,
-      "signals": 127,
-      "avgMfePct": 3.851,
-      "avgMaePct": -8.581,
-      "payoff": 0.45,
-      "obvConfirmPct": 6.3,
-      "hitRates": {
-        "5": 28.3,
-        "10": 5.5,
-        "20": 0,
-        "30": 0,
-        "50": 0
-      },
-      "hits": {
-        "5": 36,
-        "10": 7,
         "20": 0,
         "30": 0,
         "50": 0
@@ -1117,20 +1117,20 @@
       "pattern": "Separating Lines de alta",
       "direction": "BUY",
       "stars": 4,
-      "signals": 1436,
-      "avgMfePct": 3.43,
-      "avgMaePct": -8.607,
+      "signals": 1455,
+      "avgMfePct": 3.412,
+      "avgMaePct": -8.584,
       "payoff": 0.4,
-      "obvConfirmPct": 92.4,
+      "obvConfirmPct": 92.5,
       "hitRates": {
-        "5": 24,
-        "10": 4.9,
+        "5": 23.6,
+        "10": 4.8,
         "20": 0.1,
         "30": 0,
         "50": 0
       },
       "hits": {
-        "5": 345,
+        "5": 344,
         "10": 70,
         "20": 2,
         "30": 0,
@@ -1141,14 +1141,14 @@
       "pattern": "Stick Sandwich",
       "direction": "BUY",
       "stars": 3,
-      "signals": 29,
-      "avgMfePct": 3.267,
-      "avgMaePct": -7.684,
+      "signals": 28,
+      "avgMfePct": 3.348,
+      "avgMaePct": -7.738,
       "payoff": 0.43,
-      "obvConfirmPct": 20.7,
+      "obvConfirmPct": 21.4,
       "hitRates": {
-        "5": 24.1,
-        "10": 3.4,
+        "5": 25,
+        "10": 3.6,
         "20": 0,
         "30": 0,
         "50": 0
@@ -1272,57 +1272,57 @@
     {
       "symbol": "BNBUSDT",
       "candles": 1599,
-      "signals": 844
+      "signals": 849
     },
     {
       "symbol": "SOLUSDT",
       "candles": 1599,
-      "signals": 744
+      "signals": 752
     },
     {
       "symbol": "XRPUSDT",
       "candles": 1599,
-      "signals": 756
+      "signals": 757
     },
     {
       "symbol": "ADAUSDT",
       "candles": 1599,
-      "signals": 647
+      "signals": 644
     },
     {
       "symbol": "DOGEUSDT",
       "candles": 1599,
-      "signals": 712
+      "signals": 716
     },
     {
       "symbol": "AVAXUSDT",
       "candles": 1599,
-      "signals": 726
+      "signals": 731
     },
     {
       "symbol": "LINKUSDT",
       "candles": 1599,
-      "signals": 727
+      "signals": 724
     },
     {
       "symbol": "DOTUSDT",
       "candles": 1599,
-      "signals": 574
+      "signals": 579
     },
     {
       "symbol": "TRXUSDT",
       "candles": 1599,
-      "signals": 923
+      "signals": 919
     },
     {
       "symbol": "LTCUSDT",
       "candles": 1599,
-      "signals": 679
+      "signals": 676
     },
     {
       "symbol": "BCHUSDT",
       "candles": 1599,
-      "signals": 660
+      "signals": 672
     },
     {
       "symbol": "XLMUSDT",
@@ -1332,170 +1332,60 @@
     {
       "symbol": "UNIUSDT",
       "candles": 1599,
-      "signals": 634
+      "signals": 632
     },
     {
       "symbol": "ATOMUSDT",
       "candles": 1599,
-      "signals": 618
+      "signals": 620
     },
     {
       "symbol": "ETCUSDT",
       "candles": 1599,
-      "signals": 613
+      "signals": 616
     },
     {
       "symbol": "NEARUSDT",
       "candles": 1599,
-      "signals": 555
+      "signals": 560
     },
     {
       "symbol": "APTUSDT",
       "candles": 1599,
-      "signals": 621
+      "signals": 616
     },
     {
       "symbol": "FILUSDT",
       "candles": 1599,
-      "signals": 572
+      "signals": 575
     },
     {
       "symbol": "ICPUSDT",
       "candles": 1599,
-      "signals": 577
+      "signals": 581
     },
     {
       "symbol": "ARBUSDT",
       "candles": 1599,
-      "signals": 569
+      "signals": 581
     },
     {
       "symbol": "OPUSDT",
       "candles": 1599,
-      "signals": 511
+      "signals": 510
     },
     {
       "symbol": "SUIUSDT",
       "candles": 1599,
-      "signals": 675
+      "signals": 672
     },
     {
       "symbol": "AAVEUSDT",
       "candles": 1599,
-      "signals": 633
+      "signals": 632
     }
   ],
   "sample": [
-    {
-      "name": "Engolfo de alta (Bullish Engulfing)",
-      "direction": "BUY",
-      "type": "REVERSÃO",
-      "stars": 5,
-      "score": 80,
-      "volumeRatio": 0.9714199199332026,
-      "obv": "SEM CONFIRMAÇÃO",
-      "time": 1791993600000,
-      "entry": 82012.61,
-      "horizon": 96,
-      "mfe": 1.1317771742662464,
-      "mae": -2.6978899952092794,
-      "targets": {
-        "5": false,
-        "10": false,
-        "20": false,
-        "30": false,
-        "50": false
-      },
-      "symbol": "BTCUSDT"
-    },
-    {
-      "name": "Identical Three Crows",
-      "direction": "SELL",
-      "type": "REVERSÃO",
-      "stars": 4,
-      "score": 83,
-      "volumeRatio": 0.7071526972933104,
-      "obv": "CONFIRMADO",
-      "time": 1792015200000,
-      "entry": 81660.01,
-      "horizon": 96,
-      "mfe": 2.3308395989974917,
-      "mae": -1.5442337734584477,
-      "targets": {
-        "5": false,
-        "10": false,
-        "20": false,
-        "30": false,
-        "50": false
-      },
-      "symbol": "BTCUSDT"
-    },
-    {
-      "name": "Separating Lines de baixa",
-      "direction": "SELL",
-      "type": "CONTINUAÇÃO",
-      "stars": 4,
-      "score": 83,
-      "volumeRatio": 1.058744762636006,
-      "obv": "CONFIRMADO",
-      "time": 1792022400000,
-      "entry": 81656.01,
-      "horizon": 96,
-      "mfe": 2.325827067669173,
-      "mae": -1.5490564898027914,
-      "targets": {
-        "5": false,
-        "10": false,
-        "20": false,
-        "30": false,
-        "50": false
-      },
-      "symbol": "BTCUSDT"
-    },
-    {
-      "name": "Matching Low",
-      "direction": "BUY",
-      "type": "REVERSÃO",
-      "stars": 3,
-      "score": 82,
-      "volumeRatio": 3.8450741009101685,
-      "obv": "SEM CONFIRMAÇÃO",
-      "time": 1792029600000,
-      "entry": 81538.01,
-      "horizon": 96,
-      "mfe": 1.720424621596739,
-      "mae": -2.1315335019826853,
-      "targets": {
-        "5": false,
-        "10": false,
-        "20": false,
-        "30": false,
-        "50": false
-      },
-      "symbol": "BTCUSDT"
-    },
-    {
-      "name": "Identical Three Crows",
-      "direction": "SELL",
-      "type": "REVERSÃO",
-      "stars": 4,
-      "score": 95,
-      "volumeRatio": 3.8450741009101685,
-      "obv": "CONFIRMADO",
-      "time": 1792029600000,
-      "entry": 81538.01,
-      "horizon": 96,
-      "mfe": 2.177957393483698,
-      "mae": -1.691326621960898,
-      "targets": {
-        "5": false,
-        "10": false,
-        "20": false,
-        "30": false,
-        "50": false
-      },
-      "symbol": "BTCUSDT"
-    },
     {
       "name": "Identical Three Crows",
       "direction": "SELL",
@@ -6879,6 +6769,116 @@
       "mae": -1.4898195703358486,
       "targets": {
         "5": true,
+        "10": false,
+        "20": false,
+        "30": false,
+        "50": false
+      },
+      "symbol": "BTCUSDT"
+    },
+    {
+      "name": "Matching Low",
+      "direction": "BUY",
+      "type": "REVERSÃO",
+      "stars": 3,
+      "score": 82,
+      "volumeRatio": 2.0005636249757264,
+      "obv": "SEM CONFIRMAÇÃO",
+      "time": 1793192400000,
+      "entry": 80740.01,
+      "horizon": 96,
+      "mfe": 1.524634440842898,
+      "mae": -5.466967368470721,
+      "targets": {
+        "5": false,
+        "10": false,
+        "20": false,
+        "30": false,
+        "50": false
+      },
+      "symbol": "BTCUSDT"
+    },
+    {
+      "name": "Long-Legged Doji em fundo",
+      "direction": "BUY",
+      "type": "POSSÍVEL REVERSÃO",
+      "stars": 3,
+      "score": 82,
+      "volumeRatio": 2.0005636249757264,
+      "obv": "SEM CONFIRMAÇÃO",
+      "time": 1793192400000,
+      "entry": 80740.01,
+      "horizon": 96,
+      "mfe": 1.524634440842898,
+      "mae": -5.466967368470721,
+      "targets": {
+        "5": false,
+        "10": false,
+        "20": false,
+        "30": false,
+        "50": false
+      },
+      "symbol": "BTCUSDT"
+    },
+    {
+      "name": "Identical Three Crows",
+      "direction": "SELL",
+      "type": "REVERSÃO",
+      "stars": 4,
+      "score": 83,
+      "volumeRatio": 0.6860667867433804,
+      "obv": "CONFIRMADO",
+      "time": 1793199600000,
+      "entry": 80553.13,
+      "horizon": 96,
+      "mfe": 5.538284605058474,
+      "mae": -1.7297214868672972,
+      "targets": {
+        "5": true,
+        "10": false,
+        "20": false,
+        "30": false,
+        "50": false
+      },
+      "symbol": "BTCUSDT"
+    },
+    {
+      "name": "Engolfo de alta (Bullish Engulfing)",
+      "direction": "BUY",
+      "type": "REVERSÃO",
+      "stars": 5,
+      "score": 80,
+      "volumeRatio": 1.0312046186815385,
+      "obv": "SEM CONFIRMAÇÃO",
+      "time": 1793203200000,
+      "entry": 80626.01,
+      "horizon": 96,
+      "mfe": 1.668183753605068,
+      "mae": -5.333303731636974,
+      "targets": {
+        "5": false,
+        "10": false,
+        "20": false,
+        "30": false,
+        "50": false
+      },
+      "symbol": "BTCUSDT"
+    },
+    {
+      "name": "Morning Star",
+      "direction": "BUY",
+      "type": "REVERSÃO",
+      "stars": 5,
+      "score": 84,
+      "volumeRatio": 1.203586597017366,
+      "obv": "SEM CONFIRMAÇÃO",
+      "time": 1793206800000,
+      "entry": 80860.01,
+      "horizon": 96,
+      "mfe": 1.3739671810577336,
+      "mae": -5.607258767343703,
+      "targets": {
+        "5": false,
         "10": false,
         "20": false,
         "30": false,
