@@ -135,14 +135,16 @@ const observedAt = new Date().toISOString();
 const token = process.env.EP_SIGNAL_INGEST_TOKEN;
 if (!token) throw Error('Missing TiDB ingest token');
 
+// Reserve time within the four-minute runner limit for ingestion and shutdown.
+const marketDeadline = AbortSignal.timeout(170000);
 async function json(url: string, options: RequestInit = {}) {
-  let reply = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
+  let reply = await fetch(url, { ...options, signal: options.method === 'POST' ? AbortSignal.timeout(15000) : AbortSignal.any([marketDeadline, AbortSignal.timeout(15000)]) });
   if ([429, 502, 503, 504].includes(reply.status)) {
     const delay = Number(reply.headers.get('retry-after') || 1);
     if (Number.isFinite(delay) && delay >= 0 && delay <= 5) {
       await reply.body?.cancel();
       await new Promise(resolve => setTimeout(resolve, Math.max(1, delay) * 1000));
-      reply = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
+      reply = await fetch(url, { ...options, signal: options.method === 'POST' ? AbortSignal.timeout(15000) : AbortSignal.any([marketDeadline, AbortSignal.timeout(15000)]) });
     }
   }
   if (!reply.ok) throw Error(`HTTP ${reply.status} on ${new URL(url).pathname}`);
@@ -225,6 +227,7 @@ async function evaluate(asset: string) {
   try {
     return await evaluateVenue(asset, symbol, primary);
   } catch (error) {
+    if (marketDeadline.aborted) throw error;
     console.warn(asset + ': fonte primária indisponível ou incompleta, verificando alternativa');
     return evaluateVenue(asset, symbol, !primary);
   }
@@ -276,10 +279,11 @@ async function evaluateVenue(asset: string, symbol: string, useOkx: boolean) {
   return { symbol, source: useOkx ? 'okx-spot-swap' : 'binance-spot-usdm', candleTime: new Date(last.t).toISOString(), fingerprint, result };
 }
 
-const results: PromiseSettledResult<Awaited<ReturnType<typeof evaluate>>>[] = [];
-for (let i = 0; i < assets.length; i += 3) {
-  results.push(...await Promise.allSettled(assets.slice(i, i + 3).map(evaluate)));
-}
+// Stagger starts while allowing long trade history scans to overlap.
+const results = await Promise.allSettled(assets.map(async (asset, index) => {
+  await new Promise(resolve => setTimeout(resolve, index * 650));
+  return evaluate(asset);
+}));
 const evaluations = results.map((item, index) => {
   const symbol = assets[index] + 'USDT';
   const value = item.status === 'fulfilled' ? item.value : undefined;
