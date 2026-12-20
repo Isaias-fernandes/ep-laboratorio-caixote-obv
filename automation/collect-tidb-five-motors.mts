@@ -136,7 +136,15 @@ const token = process.env.EP_SIGNAL_INGEST_TOKEN;
 if (!token) throw Error('Missing TiDB ingest token');
 
 async function json(url: string, options: RequestInit = {}) {
-  const reply = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
+  let reply = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
+  if ([429, 502, 503, 504].includes(reply.status)) {
+    const delay = Number(reply.headers.get('retry-after') || 1);
+    if (Number.isFinite(delay) && delay >= 0 && delay <= 5) {
+      await reply.body?.cancel();
+      await new Promise(resolve => setTimeout(resolve, Math.max(1, delay) * 1000));
+      reply = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
+    }
+  }
   if (!reply.ok) throw Error(`HTTP ${reply.status} on ${new URL(url).pathname}`);
   return reply.json();
 }
@@ -213,12 +221,16 @@ async function okxInputs(asset: string) {
 
 async function evaluate(asset: string) {
   const symbol = asset + 'USDT';
-  let useOkx = okxAssets.has(asset);
-  const inputs = useOkx ? await okxInputs(asset) : await binanceInputs(symbol).catch(error => {
-    if (!error.message.startsWith('HTTP 451') || !['HYPE','WLFI','TRUMP'].includes(asset)) throw error;
-    useOkx = true;
-    return okxInputs(asset);
-  });
+  const primary = okxAssets.has(asset);
+  try {
+    return await evaluateVenue(asset, symbol, primary);
+  } catch (error) {
+    console.warn(asset + ': fonte primária indisponível ou incompleta, verificando alternativa');
+    return evaluateVenue(asset, symbol, !primary);
+  }
+}
+async function evaluateVenue(asset: string, symbol: string, useOkx: boolean) {
+  const inputs = useOkx ? await okxInputs(asset) : await binanceInputs(symbol);
   const [klines, ticker, depth, funding, oi] = inputs;
   if (!Array.isArray(klines) || klines.length !== 220 || !Array.isArray(oi) ||
       oi.length < 2 || !Array.isArray(depth.bids) || !depth.bids.length ||
@@ -264,7 +276,10 @@ async function evaluate(asset: string) {
   return { symbol, source: useOkx ? 'okx-spot-swap' : 'binance-spot-usdm', candleTime: new Date(last.t).toISOString(), fingerprint, result };
 }
 
-const results = await Promise.allSettled(assets.map(evaluate));
+const results: PromiseSettledResult<Awaited<ReturnType<typeof evaluate>>>[] = [];
+for (let i = 0; i < assets.length; i += 3) {
+  results.push(...await Promise.allSettled(assets.slice(i, i + 3).map(evaluate)));
+}
 const evaluations = results.map((item, index) => {
   const symbol = assets[index] + 'USDT';
   const value = item.status === 'fulfilled' ? item.value : undefined;
@@ -304,3 +319,5 @@ const receipt = await json(worker + '/ingest/h1', {
 });
 if (!receipt.ok || receipt.storedSignals !== records.length) throw Error('Unexpected TiDB acknowledgement');
 console.log(`TiDB acknowledged ${signals.length} signals and ${evaluations.length} evaluations; ${results.filter(item => item.status === 'fulfilled').length}/10 evaluated`);
+
+if (!results.some(item => item.status === 'fulfilled')) throw Error('No valid market evaluations, check market data sources');
