@@ -1,0 +1,40 @@
+name: EP Reteste experimental
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '24 * * * *'
+  push:
+    paths:
+      - '.github/workflows/ep-retest-v1.yml'
+      - 'automation/retest-v1.mjs'
+      - 'automation/run-retest.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: ep-retest-v1
+  cancel-in-progress: false
+jobs:
+  retest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            automation/retest-v1.mjs
+            automation/run-retest.mjs
+            automation/market-candles.mjs
+            tests/retest-v1.test.mjs
+            lab-signal-engine.mjs
+            market-universe.mjs
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: node --test tests/retest-v1.test.mjs
+      - name: Coletar retestes e validar recibos do TiDB
+        env:
+          EP_SIGNAL_INGEST_TOKEN: ${{ secrets.EP_SIGNAL_INGEST_TOKEN }}
+        run: node automation/run-retest.mjs
