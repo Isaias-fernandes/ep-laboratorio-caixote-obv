@@ -13,3 +13,13 @@ jobs:
           status=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' https://ep-whale-api.isaiasf59.workers.dev/ingest/models-ab/resume)
           echo "HTTP $status"
           test "$status" = 401
+      - name: Verificar retomada com o segredo de ingestão do EP
+        env:
+          EP_SIGNAL_INGEST_TOKEN: ${{ secrets.EP_SIGNAL_INGEST_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const response=await fetch('https://ep-whale-api.isaiasf59.workers.dev/ingest/models-ab/resume',{redirect:'error',headers:{Authorization:'Bearer '+process.env.EP_SIGNAL_INGEST_TOKEN}});
+          if(!response.ok)throw Error('HTTP '+response.status);
+          const data=await response.json();
+          if(!data.ok||!Array.isArray(data.rows))throw Error('Resposta inválida');
+          JS
