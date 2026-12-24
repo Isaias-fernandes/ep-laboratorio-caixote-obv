@@ -84,8 +84,22 @@ async function main(){
     const p=await json('https://ep-whale-api.isaiasf59.workers.dev/analytics/five-motors');
     if(p.ok&&Array.isArray(p.pairs))pilot=p.pairs;
   }catch{console.warn('Contexto dos cinco motores indisponível')}
+  if(!pilot.some(p=>motorContext(p,{symbol:p.symbol,updatedAt:new Date().toISOString()}))){
+    // O agendamento independente pode atrasar. Atualize apenas quando não há avaliação utilizável.
+    console.log('Estado do piloto',pilot.map(p=>[p.symbol,p.status,p.checked_at]));
+    try{
+      await import('./collect-tidb-five-motors.mts');
+    }catch(err){console.warn('Piloto não atualizado:',err.message)}
+  }
   for(const e of events)if(e.ruleVersion!==RULE_VERSION)e.status='CLOSED';
   for(const symbol of new Set([...CRYPTO,...pilotOnly])){
+    if(symbol===pilotOnly[0]){
+      try{
+        const fresh=await json('https://ep-whale-api.isaiasf59.workers.dev/analytics/five-motors');
+        if(fresh.ok&&Array.isArray(fresh.pairs))pilot=fresh.pairs;
+        console.log('Avaliações do piloto',pilot.map(p=>[p.symbol,p.status,p.checked_at]));
+      }catch{console.warn('Sem nova leitura do piloto')}
+    }
     try{
       const row=await analyzeAsset('CRIPTO',symbol,okxSymbols.has(symbol)?okx:crypto);
       const context=motorContext(pilot.find(p=>p.symbol===symbol),row);
