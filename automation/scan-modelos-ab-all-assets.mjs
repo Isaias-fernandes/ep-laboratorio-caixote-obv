@@ -1,21 +1,14 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import {gunzipSync} from 'node:zlib';
-import {readJson,writeJson} from './json-store.mjs';
-import {archiveEvents,loadActive,compactFeed} from './experiment-storage.mjs';
+import {resume,persist,confirm,update,motorContext} from './tidb-ab.mjs';
+import {readJson} from './json-store.mjs';
 import {recoverMinutes} from './recover-candles.mjs';
 import {contiguous} from '../lab-signal-engine.mjs';
-import {trackExperiment} from './track-experiment.mjs';
 const sharedCache=readJson('data/quality/state.json',{pairs:{}});
 const RULE_VERSION='models-ab-v4-coverage';
 
 import {SYMBOLS as CRYPTO} from '../market-universe.mjs';
  
-const OUT=path.resolve('data/modelos-ab-auto.json');
-const TARGETS=[5,10,20,30,50];
 const TF=['1m','5m','15m','30m','1h'];
 const TF_MS={'1m':60000,'5m':300000,'15m':900000,'30m':1800000,'1h':3600000};
-const MAX_EVENTS=5000;
 const MAX_AGE_MS=7*24*3600e3;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
@@ -53,26 +46,67 @@ function cats(tf,mode,side='BUY'){
 function choose(tf,mode){const buy=cats(tf,mode,'BUY'),sell=cats(tf,mode,'SELL');return buy.total>=sell.total?buy:sell}
 async function json(url,headers={}){const r=await fetch(url,{headers,signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error(`${r.status} ${url}`);return r.json()}
 async function crypto(symbol,interval){const cached=sharedCache.pairs[symbol]?.cache||[],ms=TF_MS[interval];if(interval==='1h'&&cached.length>=260&&cached.at(-1).t===Math.floor(Date.now()/ms)*ms-ms)return{source:'SHARED_H1_CACHE',rows:cached.slice(-260)};const errs=[];for(const base of ['https://data-api.binance.vision','https://api.binance.com']){try{await sleep(70);const j=await json(`${base}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=260`);return{source:base.includes('vision')?'BINANCE_DATA':'BINANCE',rows:j.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}))}}catch(e){errs.push(e.message)}}throw Error(errs.join(' | '))}
-const yahooInterval=x=>x==='1h'?'60m':x;
-const yahooRange=x=>x==='1m'?'5d':x==='5m'?'5d':x==='1h'?'3mo':'1mo';
-
 function load(){if(fs.existsSync(OUT))return readJson(OUT,{events:[],latest:[]});if(fs.existsSync(OUT+'.gz'))return JSON.parse(gunzipSync(fs.readFileSync(OUT+'.gz')).toString('utf8'));return{events:[],latest:[]};}
+import {loadActive} from './experiment-storage.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import {gunzipSync} from 'node:zlib';
+const OUT=path.resolve('data/modelos-ab-auto.json');
 function eventKey(symbol,model,r){return`${symbol}|${model}|${r.side}|${r.state}`}
-function track(events,symbol,candles){for(const e of events)if(e.symbol===symbol&&e.ruleVersion===RULE_VERSION)trackExperiment(e,candles,60000,MAX_AGE_MS);}
 async function analyzeAsset(market,symbol,fetcher){const raw={};const src={};const now=Date.now();for(const interval of TF){const g=await fetcher(symbol,interval);raw[interval]=g.rows.filter(x=>x.t+TF_MS[interval]<=now).slice(-240);if(raw[interval].length!==240||!contiguous(raw[interval],TF_MS[interval])||raw[interval].at(-1).t!==Math.floor(now/TF_MS[interval])*TF_MS[interval]-TF_MS[interval])throw Error(`candles incompletos ou desatualizados: ${symbol} ${interval}`);src[interval]=g.source}if(raw['1m'].length<200||raw['5m'].length<200||raw['15m'].length<200||raw['30m'].length<200||raw['1h'].length<200)throw Error(`historico insuficiente para EMA200: M1=${raw['1m'].length} M5=${raw['5m'].length} M15=${raw['15m'].length} M30=${raw['30m'].length} H1=${raw['1h'].length}`);const tf={m1:snapshot(raw['1m']),m5:snapshot(raw['5m']),m15:snapshot(raw['15m']),m30:snapshot(raw['30m']),h1:snapshot(raw['1h'])},A=choose(tf,'A'),B=choose(tf,'B'),last=raw['1m'].at(-1);return{market,symbol,updatedAt:new Date().toISOString(),price:last.c,A,B,tf,sources:src,last,m1:raw['1m']}}
-async function main(){const prev=load(),events=loadActive('models-ab',Array.isArray(prev.events)?prev.events:[],Date.now(),MAX_AGE_MS),prevMap=new Map((prev.latest||[]).map(x=>[`${x.market}|${x.symbol}`,x])),latest=[],errors=[];let ok=0;
-for(const e of events)if(e.ruleVersion!==RULE_VERSION&&e.status!=='CLOSED'){e.status='CLOSED';e.closedReason='LEGACY_VERSION_ARCHIVED';}
-
-for(const [market,list,fetcher] of [['CRIPTO',CRYPTO,crypto]])for(const symbol of list){try{const row=await analyzeAsset(market,symbol,fetcher);latest.push({...row,m1:undefined,ruleVersion:RULE_VERSION});ok++;
-const open=events.filter(e=>e.symbol===symbol&&e.ruleVersion===RULE_VERSION&&e.status!=='CLOSED');
-const checkpoint=open.length?Math.min(...open.map(e=>e.audit?.last??e.entryTime)):null;
-let follow=row.m1;if(checkpoint!=null&&row.m1[0].t>checkpoint+60000){try{follow=await recoverMinutes(symbol,checkpoint);}catch(error){errors.push({symbol,stage:'tracking',error:String(error)});follow=[];for(const e of open){e.auditGap=true;if(String(error).includes('RECOVERY_BUDGET')){e.status='CLOSED';e.closedReason='RECOVERY_BUDGET_EXCEEDED';}}}}
-track(events,symbol,follow);const before=prevMap.get(`${market}|${symbol}`);for(const model of ['A','B']){const r=row[model],prior=before?.[model];if(['PROMISSOR','FORTE'].includes(r.state)&&(!prior||before?.ruleVersion!==RULE_VERSION||eventKey(symbol,model,prior)!==eventKey(symbol,model,r))){events.unshift({ruleVersion:RULE_VERSION,entryReference:'SIGNAL_CLOSE_SIMULATION',id:`${RULE_VERSION}|${market}|${symbol}|${model}|${row.last.t}|${r.side}|${r.state}`,market,symbol,model,state:r.state,side:r.side,score:r.total,entry:row.last.c,entryTime:row.last.t,createdAt:new Date(row.last.t).toISOString(),createdMs:row.last.t,status:'OPEN',mfe:0,mae:0,lastPrice:row.last.c,lastProcessedMs:row.last.t,targets:{},targetTimes:{},categories:r.categorias,context:{m1:row.tf.m1,m5:row.tf.m5,m15:row.tf.m15,m30:row.tf.m30,h1:row.tf.h1},sources:row.sources})}}
-console.log(`${market} ${symbol} OK A=${row.A.state}/${row.A.total} B=${row.B.state}/${row.B.total}`)}catch(e){errors.push({market,symbol,error:String(e.message||e)});console.warn(`${market} ${symbol}: ${e.message}`);const previous=prevMap.get(`${market}|${symbol}`);if(previous)latest.push({...previous,stale:true,error:String(e)})}}
-const identities=new Set();for(let i=events.length-1;i>=0;i--){if(identities.has(events[i].id))events.splice(i,1);else identities.add(events[i].id)}
-const pairs=[];for(const a of events.filter(x=>x.model==='A')){const b=events.find(x=>x.model==='B'&&x.symbol===a.symbol&&x.side===a.side&&x.entryTime>=a.entryTime&&x.entryTime-a.entryTime<=24*3600e3);if(b)pairs.push({symbol:a.symbol,market:a.market,side:a.side,aId:a.id,bId:b.id,leadMinutes:Math.round((b.entryTime-a.entryTime)/60000),aScore:a.score,bScore:b.score,aMfe:a.mfe,aMae:a.mae,targets:a.targets})}
-const evaluationStart=prev.evaluationPolicy?.startedAt||new Date().toISOString();const cutoff=Date.parse(evaluationStart)+30*86400000;const evaluationEvents=new Map(events.map(e=>[e.id,e]));const archiveDir='data/experiment-history/models-ab';if(fs.existsSync(archiveDir))for(const f of fs.readdirSync(archiveDir).filter(f=>f.endsWith('.json')))for(const e of readJson(`${archiveDir}/${f}`,{records:[]}).records)if(!evaluationEvents.has(e.id))evaluationEvents.set(e.id,e);const evaluation=[];for(const model of ['A','B'])for(const hours of [1,4,24,168]){const sample=[...evaluationEvents.values()].filter(e=>e.ruleVersion===RULE_VERSION&&e.model===model&&e.entryTime>=cutoff&&e.fixedWindows?.[hours]?.valid).map(e=>e.fixedWindows[hours]);evaluation.push({model,hours,cohort:'validation',n:sample.length,meanNetPct:sample.length?sample.reduce((z,e)=>z+e.netPct,0)/sample.length:null})}
-archiveEvents('models-ab',events);
-const out={ruleVersion:RULE_VERSION,legacyEvaluation:prev.legacyEvaluation||prev.evaluation||[],archive:'data/experiment-history/models-ab/',evaluation,evaluationPolicy:{startedAt:evaluationStart,validationStartsAt:new Date(cutoff).toISOString(),windowsHours:[1,4,24,168],roundTripCostPct:.20,excludeGaps:true,note:'A/B são modelos do Laboratório; não equivalem aos motores oficiais. Custos simulados; sem execução de ordens.'},schemaVersion:3,updatedAt:new Date().toISOString(),scope:{crypto:CRYPTO.length,timeframes:TF,targetsPct:TARGETS,eventMaxAgeDays:7,closedCandlesOnly:true},rules:{A:'Antecipacao M1/M5/M15 por categorias Tendencia/Momentum/Fluxo/Volatilidade/Estrutura',B:'Confirmacao M15/M30/H1 por categorias; ADX>=20 na volatilidade',event:'Novo evento em transicao para PROMISSOR ou FORTE; acompanhamento ate 7 dias',tracking:'MFE/MAE percorre todos os candles M1 fechados novos entre coletas'},universe:{total:CRYPTO.length,analyzed:ok,errors:errors.length},latest,events:compactFeed(events),pairs:pairs.slice(0,3000),errors:errors.slice(0,200)};fs.mkdirSync(path.dirname(OUT),{recursive:true});writeJson(OUT,out);console.log(`Concluido ${ok}/${CRYPTO.length}; eventos ${events.length}; pares A->B ${pairs.length}`);if(ok===0)process.exitCode=1}
-main().catch(e=>{console.error(e);process.exitCode=1});
-
+async function main(){
+  let prev=await resume();
+  if(!prev.latest.length&&!prev.events.length){
+    const old=load();
+    prev={latest:old.latest||[],events:loadActive('models-ab',old.events||[],Date.now(),MAX_AGE_MS)
+      .filter(e=>e.status==='OPEN'&&e.ruleVersion===RULE_VERSION)
+      .map(e=>({...e,legacy:true}))};
+  }
+  const events=prev.events,prevMap=new Map(prev.latest.map(x=>[x.symbol,x]));
+  const latest=[],errors=[];
+  let ok=0, pilot=[];
+  try{
+    const p=await json('https://ep-whale-api.isaiasf59.workers.dev/analytics/five-motors');
+    if(p.ok&&Array.isArray(p.pairs))pilot=p.pairs;
+  }catch{console.warn('Contexto dos cinco motores indisponível')}
+  for(const e of events)if(e.ruleVersion!==RULE_VERSION)e.status='CLOSED';
+  for(const symbol of CRYPTO){
+    try{
+      const row=await analyzeAsset('CRIPTO',symbol,crypto);
+      const context=motorContext(pilot.find(p=>p.symbol===symbol),row);
+      const open=events.filter(e=>e.symbol===symbol&&e.status==='OPEN');
+      const checkpoint=open.length?Math.min(...open.map(e=>e.audit?.last??e.entryTime)):null;
+      let follow=row.m1;
+      if(checkpoint!=null&&follow[0].t>checkpoint+60000){
+        try{follow=await recoverMinutes(symbol,checkpoint)}
+        catch{
+          for(const e of open)if((e.audit?.last??e.entryTime)+60000<follow[0].t)e.auditGap=true;
+          console.warn(symbol,'Lacuna M1, amostra parcial');
+        }
+      }
+      for(const e of open)update(e,follow);
+      const before=prevMap.get(symbol);
+      for(const model of ['A','B']){
+        const r=row[model],prior=before?.[model];
+        if(!['PROMISSOR','FORTE'].includes(r.state))continue;
+        if(prior&&before.ruleVersion===RULE_VERSION&&eventKey(symbol,model,prior)===eventKey(symbol,model,r))continue;
+        const id=[RULE_VERSION,'CRIPTO',symbol,model,row.last.t,r.side,r.state].join('|');
+        if(events.some(e=>e.id===id))continue;
+        events.push({id,ruleVersion:RULE_VERSION,market:'CRIPTO',symbol,model,state:r.state,
+          side:r.side,score:r.total,entry:row.last.c,entryTime:row.last.t,createdMs:row.last.t,
+          createdAt:new Date(row.last.t+60000).toISOString(),observedAt:row.updatedAt,
+          entryReference:'SIGNAL_CLOSE_SIMULATION',status:'OPEN',mfe:0,mae:0,lastPrice:row.last.c,
+          lastProcessedMs:row.last.t,targets:{},targetTimes:{},categories:r.categorias,
+          context:row.tf,sources:row.sources,motorContext:context});
+      }
+      latest.push({...row,ruleVersion:RULE_VERSION,motorContext:context});
+      ok++;
+    }catch(err){errors.push(symbol);console.warn(symbol,String(err.message).slice(0,120))}
+  }
+  if(!ok)throw Error('Nenhum ativo atualizado');
+  confirm(events);
+  await persist(events,latest);
+  console.log({analyzed:ok,failed:errors.length,events:events.length,
+    withMotors:latest.filter(x=>x.motorContext).length,pairs:events.filter(x=>x.model==='A_B').length});
+}
+main().catch(e=>{console.error(e.message);process.exitCode=1});
