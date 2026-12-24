@@ -4,10 +4,18 @@ export function trackExperiment(e,candles,ms,horizonMs=96*3600000,now=Date.now()
   const a=e.audit,end=e.entryTime+ms+horizonMs;
   // Only new episodes receive the parallel matrix; never backfill partial history.
   if(!a.stopMatrix && a.observed===0 && a.last===e.entryTime) a.stopMatrix={version:1,cells:Object.fromEntries([1,2,3,5].flatMap(stop=>[3,5,10,20,50].map(target=>[`${stop}:${target}`,{outcome:'PENDING',target,stop}])))};
+  // Only initialize timing before the first observed candle. Older episodes cannot recover their first extrema from a snapshot.
+  if(!a.excursionTiming&&a.observed===0&&a.last===e.entryTime)a.excursionTiming={mfeMinutes:null,maeMinutes:null,firstPositiveCloseMinutes:null};
   for(const c of candles.filter(c=>c.t>a.last&&c.t<end)){
     if(c.t!==a.last+ms)a.coverage='PARTIAL';
     a.observed++;a.last=c.t;e.lastPrice=c.c;e.lastProcessedMs=c.t;
     const buy=(e.direction||e.side)==='BUY',fav=buy?(c.h/e.entry-1)*100:(1-c.l/e.entry)*100,adv=buy?(c.l/e.entry-1)*100:(1-c.h/e.entry)*100;
+    if(a.excursionTiming){
+      const elapsed=(c.t-e.entryTime)/60000;
+      if(fav>(e.mfe||0))a.excursionTiming.mfeMinutes=elapsed;
+      if(adv<(e.mae||0))a.excursionTiming.maeMinutes=elapsed;
+      if(a.excursionTiming.firstPositiveCloseMinutes===null&&(buy?c.c>e.entry:c.c<e.entry))a.excursionTiming.firstPositiveCloseMinutes=elapsed;
+    }
     e.mfe=Math.max(e.mfe||0,fav);e.mae=Math.min(e.mae||0,adv);e.targets??={};e.targetTimes??={};
     for(const t of [3,5,10,20,50])if(fav>=t&&!e.targets[t]){e.targets[t]=true;e.targetTimes[t]=new Date(c.t+ms).toISOString();}
     for(const cell of [...Object.values(a.cells),...Object.values(a.stopMatrix?.cells??{})]){
@@ -24,7 +32,7 @@ export function trackExperiment(e,candles,ms,horizonMs=96*3600000,now=Date.now()
       const boundary=e.entryTime+ms+hours*3600000;
       if(e.fixedWindows[hours]||c.t+ms<boundary)continue;
       const gross=(buy?1:-1)*(c.c/e.entry-1)*100;
-      e.fixedWindows[hours]={time:c.t+ms,price:c.c,grossPct:gross,netPct:gross-.2,costPct:.2,valid:a.coverage==='COMPLETE'&&c.t+ms===boundary,mfe:e.mfe,mae:e.mae};
+      e.fixedWindows[hours]={time:c.t+ms,price:c.c,grossPct:gross,netPct:gross-.2,costPct:.2,valid:a.coverage==='COMPLETE'&&c.t+ms===boundary,mfe:e.mfe,mae:e.mae,...(a.excursionTiming?{excursionTiming:{...a.excursionTiming}}:{})};
     }
   }
   if(now>=end){
