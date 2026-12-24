@@ -1,0 +1,15 @@
+name: Verificar publicação privada A-B
+on:
+  push:
+    branches: [integracao-ab-tidb-20261224]
+    paths: ['.github/workflows/check-ab-route.yml']
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirmar bloqueio sem token
+        run: |
+          status=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' https://ep-whale-api.isaiasf59.workers.dev/ingest/models-ab/resume)
+          echo "HTTP $status"
+          test "$status" = 401
