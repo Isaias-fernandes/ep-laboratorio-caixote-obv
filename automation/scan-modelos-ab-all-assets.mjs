@@ -54,6 +54,21 @@ import {gunzipSync} from 'node:zlib';
 const OUT=path.resolve('data/modelos-ab-auto.json');
 function eventKey(symbol,model,r){return`${symbol}|${model}|${r.side}|${r.state}`}
 async function analyzeAsset(market,symbol,fetcher){const raw={};const src={};const now=Date.now();for(const interval of TF){const g=await fetcher(symbol,interval);raw[interval]=g.rows.filter(x=>x.t+TF_MS[interval]<=now).slice(-240);if(raw[interval].length!==240||!contiguous(raw[interval],TF_MS[interval])||raw[interval].at(-1).t!==Math.floor(now/TF_MS[interval])*TF_MS[interval]-TF_MS[interval])throw Error(`candles incompletos ou desatualizados: ${symbol} ${interval}`);src[interval]=g.source}if(raw['1m'].length<200||raw['5m'].length<200||raw['15m'].length<200||raw['30m'].length<200||raw['1h'].length<200)throw Error(`historico insuficiente para EMA200: M1=${raw['1m'].length} M5=${raw['5m'].length} M15=${raw['15m'].length} M30=${raw['30m'].length} H1=${raw['1h'].length}`);const tf={m1:snapshot(raw['1m']),m5:snapshot(raw['5m']),m15:snapshot(raw['15m']),m30:snapshot(raw['30m']),h1:snapshot(raw['1h'])},A=choose(tf,'A'),B=choose(tf,'B'),last=raw['1m'].at(-1);return{market,symbol,updatedAt:new Date().toISOString(),price:last.c,A,B,tf,sources:src,last,m1:raw['1m']}}
+// Universo adicional apenas no estudo A/B. Não altera a lista oficial.
+const pilotOnly=['HYPEUSDT','WLFIUSDT','TRUMPUSDT','JTOUSDT','JASMYUSDT',
+  'LITUSDT','OKBUSDT','REUSDT','WUSDT','STRKUSDT'];
+const okxSymbols=new Set(['LITUSDT','OKBUSDT','REUSDT']);
+async function okx(symbol,interval){
+  const inst=symbol.slice(0,-4)+'-USDT';
+  const bar=interval==='1h'?'1H':interval;
+  await sleep(120);
+  const p=await json('https://www.okx.com/api/v5/market/candles?instId='+inst+'&bar='+bar+'&limit=260');
+  if(p.code!=='0'||!Array.isArray(p.data))throw Error('OKX indisponível '+inst);
+  const rows=p.data.filter(x=>x[8]==='1').map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]})).sort((a,b)=>a.t-b.t);
+  if(rows.some(x=>!Object.values(x).every(Number.isFinite)||x.l<=0||x.v<0||
+      x.l>Math.min(x.o,x.c)||x.h<Math.max(x.o,x.c)))throw Error('OHLCV inválido');
+  return {source:'OKX',rows};
+}
 async function main(){
   let prev=await resume();
   if(!prev.latest.length&&!prev.events.length){
@@ -70,15 +85,15 @@ async function main(){
     if(p.ok&&Array.isArray(p.pairs))pilot=p.pairs;
   }catch{console.warn('Contexto dos cinco motores indisponível')}
   for(const e of events)if(e.ruleVersion!==RULE_VERSION)e.status='CLOSED';
-  for(const symbol of CRYPTO){
+  for(const symbol of new Set([...CRYPTO,...pilotOnly])){
     try{
-      const row=await analyzeAsset('CRIPTO',symbol,crypto);
+      const row=await analyzeAsset('CRIPTO',symbol,okxSymbols.has(symbol)?okx:crypto);
       const context=motorContext(pilot.find(p=>p.symbol===symbol),row);
       const open=events.filter(e=>e.symbol===symbol&&e.status==='OPEN');
       const checkpoint=open.length?Math.min(...open.map(e=>e.audit?.last??e.entryTime)):null;
       let follow=row.m1;
       if(checkpoint!=null&&follow[0].t>checkpoint+60000){
-        try{follow=await recoverMinutes(symbol,checkpoint)}
+        try{if(okxSymbols.has(symbol))throw Error("OKX gap");follow=await recoverMinutes(symbol,checkpoint)}
         catch{
           for(const e of open)if((e.audit?.last??e.entryTime)+60000<follow[0].t)e.auditGap=true;
           console.warn(symbol,'Lacuna M1, amostra parcial');
@@ -107,6 +122,6 @@ async function main(){
   confirm(events);
   await persist(events,latest);
   console.log({analyzed:ok,failed:errors.length,events:events.length,
-    withMotors:latest.filter(x=>x.motorContext).length,pairs:events.filter(x=>x.model==='A_B').length});
+    pilotReceived:pilot.length,withMotors:latest.filter(x=>x.motorContext).length,pairs:events.filter(x=>x.model==='A_B').length});
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1});
