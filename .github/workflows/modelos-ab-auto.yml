@@ -5,7 +5,9 @@ on:
   schedule:
     - cron: '4,19,34,49 * * * *'
   push:
+    branches: [main]
     paths:
+      - 'automation/tidb-ab.mjs'
       - 'market-universe.mjs'
       - 'automation/scan-modelos-ab-all-assets.mjs'
       - '.github/workflows/modelos-ab-auto.yml'
@@ -14,7 +16,7 @@ on:
       - 'automation/track-experiment.mjs'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: modelos-ab-auto
@@ -41,21 +43,9 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - name: Analisar universo cripto EP em M1 M5 M15 M30 H1
+      - name: Validar integração A/B
+        run: node --test automation/tidb-ab.test.mjs
+      - name: Medir A, B e A seguido de B no TiDB
+        env:
+          EP_SIGNAL_INGEST_TOKEN: ${{ secrets.EP_SIGNAL_INGEST_TOKEN }}
         run: node automation/scan-modelos-ab-all-assets.mjs
-      - name: Publicar somente dados dos Modelos A-B
-        run: |
-          if [ -z "$(git status --porcelain -- data/modelos-ab-auto.json data/experiment-history/models-ab)" ]; then
-            echo "Sem alteracoes nos dados A/B."
-            exit 0
-          fi
-          git config user.name "modelos-ab-lab-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add data/modelos-ab-auto.json data/experiment-history/models-ab
-          git commit -m "data: atualizar Modelos A-B automaticos"
-          for attempt in 1 2 3; do
-            git pull --rebase origin main || exit 1
-            if git push; then exit 0; fi
-          done
-          exit 1
-
