@@ -41,7 +41,8 @@ export function confirm(events){
       x.entryTime<=b.entryTime&&b.entryTime-x.entryTime<=day).sort((x,y)=>y.entryTime-x.entryTime)[0];
     if(!a)continue;
     events.push({...structuredClone(b),id:'pair:'+b.id,model:'A_B',aId:a.id,bId:b.id,
-      leadMinutes:(b.entryTime-a.entryTime)/60000,aScore:a.score,bScore:b.score});
+      leadMinutes:(b.entryTime-a.entryTime)/60000,aScore:a.score,bScore:b.score,
+      ...(a.timingV1?{timingAtA:a.timingV1}:{}),...(b.timingV1?{timingAtB:b.timingV1}:{})});
     seen.add(b.id);
   }
 }
@@ -59,7 +60,7 @@ export function update(e,candles,now=Date.now()){
   }
   trackExperiment(e,candles.filter(c=>c.t+60000<=now),60000,7*day,now);
 }
-export async function persist(events,latest,call=request){
+export async function persist(events,latest,call=request,timingObservations=[]){
   const observedAt=iso(Date.now());
   async function send(records){
     let page=[],size=0;
@@ -80,10 +81,13 @@ export async function persist(events,latest,call=request){
   await send(events.map(e=>({id:'ep-ab-v1:'+e.id,symbol:e.symbol,interval:'1m',direction:e.side,
     status:e.status,score:e.score,pattern:'EP_AB_'+e.model,candle_time:iso(e.entryTime),
     created_at:iso(e.entryTime+60000),updated_at:observedAt,data:e})));
-  await send(latest.filter(r=>!r.stale).map(({symbol,market,A,B,ruleVersion,last,updatedAt,motorContext})=>({
+  // Write the transition history before advancing its checkpoint in TiDB.
+  await send(timingObservations);
+  await send(latest.filter(r=>!r.stale).map(({symbol,market,A,B,ruleVersion,last,updatedAt,motorContext,timingV1})=>({
     id:'ep-ab-v1:state:'+symbol,symbol,interval:'1m',direction:'NEUTRAL',status:'STATE',score:0,
     pattern:'EP_AB_STATE',candle_time:iso(last.t),created_at:updatedAt,updated_at:observedAt,
-    data:{symbol,market,A,B,ruleVersion,updatedAt,motorContext}})));
+    data:{symbol,market,A,B,ruleVersion,updatedAt,motorContext,...(timingV1?{timingV1}:{})}})));
+  console.log('TiDB timing receipts: '+timingObservations.length+' observations; '+latest.filter(x=>x.timingV1&&!x.stale).length+' checkpoints');
 }
 export function motorContext(p,row){
   const age=Date.parse(row.updatedAt)-Date.parse(p?.checked_at);

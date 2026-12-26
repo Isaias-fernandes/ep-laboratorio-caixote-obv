@@ -1,4 +1,5 @@
 import {resume,persist,confirm,update,motorContext} from './tidb-ab.mjs';
+import {collectTiming,timingForSide} from './timing-observer-ab.mjs';
 import {readJson} from './json-store.mjs';
 import {recoverMinutes} from './recover-candles.mjs';
 import {contiguous} from '../lab-signal-engine.mjs';
@@ -53,7 +54,7 @@ import path from 'node:path';
 import {gunzipSync} from 'node:zlib';
 const OUT=path.resolve('data/modelos-ab-auto.json');
 function eventKey(symbol,model,r){return`${symbol}|${model}|${r.side}|${r.state}`}
-async function analyzeAsset(market,symbol,fetcher){const raw={};const src={};const now=Date.now();for(const interval of TF){const g=await fetcher(symbol,interval);raw[interval]=g.rows.filter(x=>x.t+TF_MS[interval]<=now).slice(-240);if(raw[interval].length!==240||!contiguous(raw[interval],TF_MS[interval])||raw[interval].at(-1).t!==Math.floor(now/TF_MS[interval])*TF_MS[interval]-TF_MS[interval])throw Error(`candles incompletos ou desatualizados: ${symbol} ${interval}`);src[interval]=g.source}if(raw['1m'].length<200||raw['5m'].length<200||raw['15m'].length<200||raw['30m'].length<200||raw['1h'].length<200)throw Error(`historico insuficiente para EMA200: M1=${raw['1m'].length} M5=${raw['5m'].length} M15=${raw['15m'].length} M30=${raw['30m'].length} H1=${raw['1h'].length}`);const tf={m1:snapshot(raw['1m']),m5:snapshot(raw['5m']),m15:snapshot(raw['15m']),m30:snapshot(raw['30m']),h1:snapshot(raw['1h'])},A=choose(tf,'A'),B=choose(tf,'B'),last=raw['1m'].at(-1);return{market,symbol,updatedAt:new Date().toISOString(),price:last.c,A,B,tf,sources:src,last,m1:raw['1m']}}
+async function analyzeAsset(market,symbol,fetcher){const raw={};const src={};const now=Date.now();for(const interval of TF){const g=await fetcher(symbol,interval);raw[interval]=g.rows.filter(x=>x.t+TF_MS[interval]<=now).slice(-240);if(raw[interval].length!==240||!contiguous(raw[interval],TF_MS[interval])||raw[interval].at(-1).t!==Math.floor(now/TF_MS[interval])*TF_MS[interval]-TF_MS[interval])throw Error(`candles incompletos ou desatualizados: ${symbol} ${interval}`);src[interval]=g.source}if(raw['1m'].length<200||raw['5m'].length<200||raw['15m'].length<200||raw['30m'].length<200||raw['1h'].length<200)throw Error(`historico insuficiente para EMA200: M1=${raw['1m'].length} M5=${raw['5m'].length} M15=${raw['15m'].length} M30=${raw['30m'].length} H1=${raw['1h'].length}`);const tf={m1:snapshot(raw['1m']),m5:snapshot(raw['5m']),m15:snapshot(raw['15m']),m30:snapshot(raw['30m']),h1:snapshot(raw['1h'])},A=choose(tf,'A'),B=choose(tf,'B'),last=raw['1m'].at(-1);return{market,symbol,updatedAt:new Date().toISOString(),price:last.c,A,B,tf,sources:src,last,m1:raw['1m'],raw}}
 // Universo adicional apenas no estudo A/B. Não altera a lista oficial.
 const pilotOnly=['HYPEUSDT','WLFIUSDT','TRUMPUSDT','JTOUSDT','JASMYUSDT',
   'LITUSDT','OKBUSDT','REUSDT','WUSDT','STRKUSDT'];
@@ -78,7 +79,7 @@ async function main(){
       .map(e=>({...e,legacy:true}))};
   }
   const events=prev.events,prevMap=new Map(prev.latest.map(x=>[x.symbol,x]));
-  const latest=[],errors=[];
+  const latest=[],errors=[],timingObservations=[];
   let ok=0, pilot=[];
   try{
     const p=await json('https://ep-whale-api.isaiasf59.workers.dev/analytics/five-motors');
@@ -115,6 +116,9 @@ async function main(){
       }
       for(const e of open)update(e,follow);
       const before=prevMap.get(symbol);
+      const timing=collectTiming({symbol,raw:row.raw,sources:row.sources,observedAt:row.updatedAt,previous:before?.timingV1});
+      timingObservations.push(...timing.observations);
+      row.timingV1=timing.snapshot;
       for(const model of ['A','B']){
         const r=row[model],prior=before?.[model];
         if(!['PROMISSOR','FORTE'].includes(r.state))continue;
@@ -126,16 +130,18 @@ async function main(){
           createdAt:new Date(row.last.t+60000).toISOString(),observedAt:row.updatedAt,
           entryReference:'SIGNAL_CLOSE_SIMULATION',status:'OPEN',mfe:0,mae:0,lastPrice:row.last.c,
           lastProcessedMs:row.last.t,targets:{},targetTimes:{},categories:r.categorias,
-          context:row.tf,sources:row.sources,motorContext:context});
+          context:row.tf,sources:row.sources,motorContext:context,timingV1:timingForSide(row.timingV1,r.side)});
       }
-      latest.push({...row,ruleVersion:RULE_VERSION,motorContext:context});
+      const {raw,m1,...summary}=row;
+      latest.push({...summary,ruleVersion:RULE_VERSION,motorContext:context});
       ok++;
     }catch(err){errors.push(symbol);console.warn(symbol,String(err.message).slice(0,120))}
   }
   if(!ok)throw Error('Nenhum ativo atualizado');
   confirm(events);
-  await persist(events,latest);
+  await persist(events,latest,undefined,timingObservations);
   console.log({analyzed:ok,failed:errors.length,events:events.length,
+    timingObservations:timingObservations.length,timingAssets:latest.filter(x=>x.timingV1).length,
     pilotReceived:pilot.length,withMotors:latest.filter(x=>x.motorContext).length,pairs:events.filter(x=>x.model==='A_B').length});
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1});
