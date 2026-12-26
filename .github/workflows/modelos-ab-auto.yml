@@ -14,6 +14,10 @@ on:
       - 'automation/experiment-storage.mjs'
       - 'automation/recover-candles.mjs'
       - 'automation/track-experiment.mjs'
+      - 'automation/timing-observer-ab.mjs'
+      - 'automation/timing-observer-ab.test.mjs'
+      - 'quality/ep-timing-v1.mjs'
+      - 'quality/ep-timing-cycle-v1.mjs'
 
 permissions:
   contents: read
@@ -44,7 +48,9 @@ jobs:
         with:
           node-version: '24'
       - name: Validar integração A/B
-        run: node --test automation/tidb-ab.test.mjs
+        run: node --test automation/tidb-ab.test.mjs automation/timing-observer-ab.test.mjs
+      - name: Validar sintaxe da coleta
+        run: node --check automation/scan-modelos-ab-all-assets.mjs
       - name: Medir A, B e A seguido de B no TiDB
         env:
           EP_SIGNAL_INGEST_TOKEN: ${{ secrets.EP_SIGNAL_INGEST_TOKEN }}
