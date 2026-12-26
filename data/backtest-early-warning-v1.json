@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T17:19:26.337Z",
+  "generatedAt": "2026-12-26T16:31:59.388Z",
   "labVersion": "early-warning-patterns-v1",
   "timeframe": "H1",
   "contextCandles": 96,
@@ -22,27 +22,27 @@
     "Double Bottom"
   ],
   "assetsTested": 50,
-  "totalSignals": 6107,
+  "totalSignals": 6042,
   "ranking": [
     {
       "market": "CRIPTO",
       "pattern": "Three Rising Valleys",
-      "signals": 1475,
-      "breakoutWithin24Pct": 53.2,
-      "avgLeadHours": 7.7,
-      "avgMfePct": 5.281,
-      "avgMaePct": -9.568,
+      "signals": 1447,
+      "breakoutWithin24Pct": 53.6,
+      "avgLeadHours": 7.73,
+      "avgMfePct": 5.315,
+      "avgMaePct": -9.606,
       "payoffExcursion": 0.55,
       "leadBuckets": {
-        "<=3h": 326,
-        "4-6h": 103,
-        "7-12h": 158,
+        "<=3h": 322,
+        "4-6h": 100,
+        "7-12h": 156,
         "13-24h": 197,
-        "NO_BREAKOUT": 691
+        "NO_BREAKOUT": 672
       },
       "hitRates": {
-        "5": 37.6,
-        "10": 15.3,
+        "5": 37.9,
+        "10": 15.5,
         "20": 2.8,
         "30": 0.7,
         "50": 0
@@ -74,22 +74,46 @@
     },
     {
       "market": "CRIPTO",
+      "pattern": "Falling Wedge",
+      "signals": 2075,
+      "breakoutWithin24Pct": 47.1,
+      "avgLeadHours": 8.41,
+      "avgMfePct": 5.794,
+      "avgMaePct": -9.01,
+      "payoffExcursion": 0.64,
+      "leadBuckets": {
+        "<=3h": 315,
+        "4-6h": 161,
+        "7-12h": 254,
+        "13-24h": 248,
+        "NO_BREAKOUT": 1097
+      },
+      "hitRates": {
+        "5": 42.3,
+        "10": 17.8,
+        "20": 2.7,
+        "30": 0.8,
+        "50": 0.2
+      }
+    },
+    {
+      "market": "CRIPTO",
       "pattern": "Bull Flag",
-      "signals": 314,
-      "breakoutWithin24Pct": 46.8,
+      "signals": 313,
+      "breakoutWithin24Pct": 47,
       "avgLeadHours": 9.65,
       "avgMfePct": 5.643,
-      "avgMaePct": -9.16,
+      "avgMaePct": -9.171,
       "payoffExcursion": 0.62,
       "leadBuckets": {
         "<=3h": 20,
         "4-6h": 28,
         "7-12h": 62,
         "13-24h": 37,
-        "NO_BREAKOUT": 167
+        "NO_BREAKOUT": 166
       },
       "hitRates": {
-        "5": 45.5,
+        "5": 45.4,
         "10": 16.6,
         "20": 1,
         "30": 0.6,
@@ -98,47 +122,23 @@
     },
     {
       "market": "CRIPTO",
-      "pattern": "Falling Wedge",
-      "signals": 2067,
-      "breakoutWithin24Pct": 45.9,
-      "avgLeadHours": 8.31,
-      "avgMfePct": 5.676,
-      "avgMaePct": -9.116,
-      "payoffExcursion": 0.62,
-      "leadBuckets": {
-        "<=3h": 305,
-        "4-6h": 159,
-        "7-12h": 251,
-        "13-24h": 234,
-        "NO_BREAKOUT": 1118
-      },
-      "hitRates": {
-        "5": 41.1,
-        "10": 17.2,
-        "20": 2.6,
-        "30": 0.7,
-        "50": 0.2
-      }
-    },
-    {
-      "market": "CRIPTO",
       "pattern": "Rectangle Accumulation",
-      "signals": 1171,
-      "breakoutWithin24Pct": 40.9,
-      "avgLeadHours": 8.35,
-      "avgMfePct": 4.07,
-      "avgMaePct": -8.852,
-      "payoffExcursion": 0.46,
+      "signals": 1133,
+      "breakoutWithin24Pct": 43.2,
+      "avgLeadHours": 8.5,
+      "avgMfePct": 4.185,
+      "avgMaePct": -8.783,
+      "payoffExcursion": 0.48,
       "leadBuckets": {
-        "<=3h": 159,
+        "<=3h": 158,
         "4-6h": 81,
-        "7-12h": 108,
-        "13-24h": 131,
-        "NO_BREAKOUT": 692
+        "7-12h": 111,
+        "13-24h": 139,
+        "NO_BREAKOUT": 644
       },
       "hitRates": {
-        "5": 26,
-        "10": 6.3,
+        "5": 27.6,
+        "10": 7.2,
         "20": 1.4,
         "30": 0.9,
         "50": 0.3
@@ -147,25 +147,25 @@
     {
       "market": "CRIPTO",
       "pattern": "Double Bottom",
-      "signals": 801,
-      "breakoutWithin24Pct": 40.1,
-      "avgLeadHours": 8.35,
-      "avgMfePct": 4.929,
-      "avgMaePct": -9.062,
-      "payoffExcursion": 0.54,
+      "signals": 795,
+      "breakoutWithin24Pct": 41.4,
+      "avgLeadHours": 8.41,
+      "avgMfePct": 5.056,
+      "avgMaePct": -8.971,
+      "payoffExcursion": 0.56,
       "leadBuckets": {
-        "<=3h": 109,
-        "4-6h": 57,
-        "7-12h": 71,
+        "<=3h": 108,
+        "4-6h": 59,
+        "7-12h": 78,
         "13-24h": 84,
-        "NO_BREAKOUT": 480
+        "NO_BREAKOUT": 466
       },
       "hitRates": {
-        "5": 34.5,
-        "10": 12.6,
-        "20": 1.7,
+        "5": 35.8,
+        "10": 13.5,
+        "20": 1.9,
         "30": 0.4,
-        "50": 0.2
+        "50": 0.3
       }
     }
   ],
@@ -174,19 +174,19 @@
       "market": "CRIPTO",
       "symbol": "BTCUSDT",
       "candles": 1399,
-      "signals": 144
+      "signals": 142
     },
     {
       "market": "CRIPTO",
       "symbol": "ETHUSDT",
       "candles": 1399,
-      "signals": 134
+      "signals": 133
     },
     {
       "market": "CRIPTO",
       "symbol": "SOLUSDT",
       "candles": 1399,
-      "signals": 136
+      "signals": 134
     },
     {
       "market": "CRIPTO",
@@ -198,55 +198,55 @@
       "market": "CRIPTO",
       "symbol": "XRPUSDT",
       "candles": 1399,
-      "signals": 143
+      "signals": 142
     },
     {
       "market": "CRIPTO",
       "symbol": "ADAUSDT",
       "candles": 1399,
-      "signals": 128
+      "signals": 126
     },
     {
       "market": "CRIPTO",
       "symbol": "DOGEUSDT",
       "candles": 1399,
-      "signals": 143
+      "signals": 142
     },
     {
       "market": "CRIPTO",
       "symbol": "AVAXUSDT",
       "candles": 1399,
-      "signals": 134
+      "signals": 135
     },
     {
       "market": "CRIPTO",
       "symbol": "LINKUSDT",
       "candles": 1399,
-      "signals": 128
+      "signals": 129
     },
     {
       "market": "CRIPTO",
       "symbol": "DOTUSDT",
       "candles": 1399,
-      "signals": 117
+      "signals": 116
     },
     {
       "market": "CRIPTO",
       "symbol": "LTCUSDT",
       "candles": 1399,
-      "signals": 136
+      "signals": 135
     },
     {
       "market": "CRIPTO",
       "symbol": "BCHUSDT",
       "candles": 1399,
-      "signals": 127
+      "signals": 124
     },
     {
       "market": "CRIPTO",
       "symbol": "TRXUSDT",
       "candles": 1399,
-      "signals": 194
+      "signals": 193
     },
     {
       "market": "CRIPTO",
@@ -258,49 +258,49 @@
       "market": "CRIPTO",
       "symbol": "AAVEUSDT",
       "candles": 1399,
-      "signals": 128
+      "signals": 127
     },
     {
       "market": "CRIPTO",
       "symbol": "SUIUSDT",
       "candles": 1399,
-      "signals": 131
+      "signals": 129
     },
     {
       "market": "CRIPTO",
       "symbol": "NEARUSDT",
       "candles": 1399,
-      "signals": 107
+      "signals": 106
     },
     {
       "market": "CRIPTO",
       "symbol": "APTUSDT",
       "candles": 1399,
-      "signals": 115
+      "signals": 112
     },
     {
       "market": "CRIPTO",
       "symbol": "ARBUSDT",
       "candles": 1399,
-      "signals": 114
+      "signals": 111
     },
     {
       "market": "CRIPTO",
       "symbol": "OPUSDT",
       "candles": 1399,
-      "signals": 116
+      "signals": 115
     },
     {
       "market": "CRIPTO",
       "symbol": "XLMUSDT",
       "candles": 1399,
-      "signals": 133
+      "signals": 134
     },
     {
       "market": "CRIPTO",
       "symbol": "HBARUSDT",
       "candles": 1399,
-      "signals": 127
+      "signals": 126
     },
     {
       "market": "CRIPTO",
@@ -318,13 +318,13 @@
       "market": "CRIPTO",
       "symbol": "ATOMUSDT",
       "candles": 1399,
-      "signals": 103
+      "signals": 104
     },
     {
       "market": "CRIPTO",
       "symbol": "TIAUSDT",
       "candles": 1399,
-      "signals": 111
+      "signals": 108
     },
     {
       "market": "CRIPTO",
@@ -336,61 +336,61 @@
       "market": "CRIPTO",
       "symbol": "LDOUSDT",
       "candles": 1399,
-      "signals": 126
+      "signals": 125
     },
     {
       "market": "CRIPTO",
       "symbol": "SEIUSDT",
       "candles": 1399,
-      "signals": 130
+      "signals": 126
     },
     {
       "market": "CRIPTO",
       "symbol": "FILUSDT",
       "candles": 1399,
-      "signals": 110
+      "signals": 109
     },
     {
       "market": "CRIPTO",
       "symbol": "INJUSDT",
       "candles": 1399,
-      "signals": 111
+      "signals": 109
     },
     {
       "market": "CRIPTO",
       "symbol": "RUNEUSDT",
       "candles": 1399,
-      "signals": 113
+      "signals": 115
     },
     {
       "market": "CRIPTO",
       "symbol": "ALGOUSDT",
       "candles": 1399,
-      "signals": 118
+      "signals": 116
     },
     {
       "market": "CRIPTO",
       "symbol": "FETUSDT",
       "candles": 1399,
-      "signals": 106
+      "signals": 105
     },
     {
       "market": "CRIPTO",
       "symbol": "GALAUSDT",
       "candles": 1399,
-      "signals": 111
+      "signals": 108
     },
     {
       "market": "CRIPTO",
       "symbol": "SANDUSDT",
       "candles": 1399,
-      "signals": 130
+      "signals": 125
     },
     {
       "market": "CRIPTO",
       "symbol": "MANAUSDT",
       "candles": 1399,
-      "signals": 136
+      "signals": 134
     },
     {
       "market": "CRIPTO",
@@ -402,13 +402,13 @@
       "market": "CRIPTO",
       "symbol": "DYDXUSDT",
       "candles": 1399,
-      "signals": 102
+      "signals": 100
     },
     {
       "market": "CRIPTO",
       "symbol": "JUPUSDT",
       "candles": 1399,
-      "signals": 101
+      "signals": 102
     },
     {
       "market": "CRIPTO",
@@ -420,13 +420,13 @@
       "market": "CRIPTO",
       "symbol": "BONKUSDT",
       "candles": 1399,
-      "signals": 115
+      "signals": 114
     },
     {
       "market": "CRIPTO",
       "symbol": "SHIBUSDT",
       "candles": 1399,
-      "signals": 136
+      "signals": 132
     },
     {
       "market": "CRIPTO",
@@ -444,31 +444,31 @@
       "market": "CRIPTO",
       "symbol": "IMXUSDT",
       "candles": 1399,
-      "signals": 118
+      "signals": 115
     },
     {
       "market": "CRIPTO",
       "symbol": "RENDERUSDT",
       "candles": 1399,
-      "signals": 109
+      "signals": 103
     },
     {
       "market": "CRIPTO",
       "symbol": "THETAUSDT",
       "candles": 1399,
-      "signals": 105
+      "signals": 104
     },
     {
       "market": "CRIPTO",
       "symbol": "VETUSDT",
       "candles": 1399,
-      "signals": 125
+      "signals": 123
     },
     {
       "market": "CRIPTO",
       "symbol": "ZECUSDT",
       "candles": 1399,
-      "signals": 105
+      "signals": 103
     }
   ],
   "errors": [],
@@ -478,222 +478,56 @@
       "family": "BILATERAL",
       "direction": "BUY",
       "stage": "ACUMULAÇÃO / PRÉ-ROMPIMENTO",
-      "score": 93,
-      "level": 78285,
-      "distanceToBreakoutPct": 0.204,
-      "volumeRatio": 1.793,
-      "obvSlope": 159.08127342657352,
-      "obvConfirm": true,
-      "compression": false,
-      "boxRangePct": 1.15,
-      "boxPosition": 0.821,
-      "time": 1793523600000,
-      "entry": 78125.26,
-      "breakout": true,
-      "breakoutTime": 1793574000000,
-      "leadHours": 14,
-      "horizonBars": 96,
-      "status": "AVALIADO",
-      "mfe": 3.9305469191398545,
-      "mae": -3.057756223787278,
-      "targets": {
-        "5": false,
-        "10": false,
-        "20": false,
-        "30": false,
-        "50": false
-      },
-      "market": "CRIPTO",
-      "symbol": "BTCUSDT"
-    },
-    {
-      "name": "Three Rising Valleys",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "PRÉ-ROMPIMENTO",
-      "score": 80,
-      "level": 78068,
-      "distanceToBreakoutPct": 0.039,
-      "volumeRatio": 0.821,
-      "obvSlope": 124.6816138461537,
-      "obvConfirm": true,
-      "compression": false,
-      "structure": {
-        "rise1Pct": 0.27,
-        "rise2Pct": 0.17
-      },
-      "time": 1793527200000,
-      "entry": 78037.88,
-      "breakout": true,
-      "breakoutTime": 1793548800000,
-      "leadHours": 6,
-      "horizonBars": 96,
-      "status": "AVALIADO",
-      "mfe": 4.046919265361892,
-      "mae": -2.949208768869682,
-      "targets": {
-        "5": false,
-        "10": false,
-        "20": false,
-        "30": false,
-        "50": false
-      },
-      "market": "CRIPTO",
-      "symbol": "BTCUSDT"
-    },
-    {
-      "name": "Double Bottom",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "FUNDO DUPLO PRÉ-NECKLINE",
-      "score": 68,
-      "level": 78172.7,
-      "distanceToBreakoutPct": 0.363,
-      "volumeRatio": 0.713,
-      "obvSlope": -36.36343842657339,
-      "obvConfirm": false,
-      "compression": false,
-      "bottomGapPct": 0.16,
-      "time": 1793566800000,
-      "entry": 77889.64,
-      "breakout": true,
-      "breakoutTime": 1793574000000,
-      "leadHours": 2,
-      "horizonBars": 96,
-      "status": "AVALIADO",
-      "mfe": 4.2449419460662385,
-      "mae": -2.9806788168490694,
-      "targets": {
-        "5": false,
-        "10": false,
-        "20": false,
-        "30": false,
-        "50": false
-      },
-      "market": "CRIPTO",
-      "symbol": "BTCUSDT"
-    },
-    {
-      "name": "Falling Wedge",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "CUNHA EM FORMAÇÃO",
-      "score": 68,
-      "level": 78172.7,
-      "distanceToBreakoutPct": 0.448,
-      "volumeRatio": 1.082,
-      "obvSlope": -44.06020548951044,
-      "obvConfirm": false,
-      "compression": false,
-      "hiSlope": -2.343384932920437,
-      "loSlope": -2.188080495355947,
-      "time": 1793570400000,
-      "entry": 77823.88,
-      "breakout": true,
-      "breakoutTime": 1793574000000,
-      "leadHours": 1,
-      "horizonBars": 96,
-      "status": "AVALIADO",
-      "mfe": 4.333027343278162,
-      "mae": -2.8986989597537427,
-      "targets": {
-        "5": false,
-        "10": false,
-        "20": false,
-        "30": false,
-        "50": false
-      },
-      "market": "CRIPTO",
-      "symbol": "BTCUSDT"
-    },
-    {
-      "name": "Rectangle Accumulation",
-      "family": "BILATERAL",
-      "direction": "BUY",
-      "stage": "ACUMULAÇÃO / PRÉ-ROMPIMENTO",
-      "score": 69,
-      "level": 78422.23,
-      "distanceToBreakoutPct": 0.364,
-      "volumeRatio": 1.368,
-      "obvSlope": -71.25292996503504,
-      "obvConfirm": false,
-      "compression": false,
-      "boxRangePct": 1.03,
-      "boxPosition": 0.646,
-      "time": 1793577600000,
-      "entry": 78138,
-      "breakout": true,
-      "breakoutTime": 1793584800000,
-      "leadHours": 2,
-      "horizonBars": 96,
-      "status": "AVALIADO",
-      "mfe": 3.913601576697623,
-      "mae": -3.7492385267091533,
-      "targets": {
-        "5": false,
-        "10": false,
-        "20": false,
-        "30": false,
-        "50": false
-      },
-      "market": "CRIPTO",
-      "symbol": "BTCUSDT"
-    },
-    {
-      "name": "Double Bottom",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "FUNDO DUPLO PRÉ-NECKLINE",
-      "score": 67,
+      "score": 85,
       "level": 78878.01,
-      "distanceToBreakoutPct": 1.159,
-      "volumeRatio": 1.142,
-      "obvSlope": -17.452470594405657,
-      "obvConfirm": false,
-      "compression": false,
-      "bottomGapPct": 0.39,
-      "time": 1793613600000,
-      "entry": 77973.99,
-      "breakout": false,
-      "breakoutTime": null,
-      "leadHours": null,
-      "horizonBars": 96,
-      "status": "AVALIADO",
-      "mfe": 4.132172792491429,
-      "mae": -3.5467852805788236,
-      "targets": {
-        "5": false,
-        "10": false,
-        "20": false,
-        "30": false,
-        "50": false
-      },
-      "market": "CRIPTO",
-      "symbol": "BTCUSDT"
-    },
-    {
-      "name": "Rectangle Accumulation",
-      "family": "BILATERAL",
-      "direction": "BUY",
-      "stage": "ACUMULAÇÃO / PRÉ-ROMPIMENTO",
-      "score": 69,
-      "level": 78878.01,
-      "distanceToBreakoutPct": 1.198,
-      "volumeRatio": 2.337,
-      "obvSlope": -152.99268664335673,
-      "obvConfirm": false,
+      "distanceToBreakoutPct": 0.807,
+      "volumeRatio": 2.395,
+      "obvSlope": 50.10178573426571,
+      "obvConfirm": true,
       "compression": false,
       "boxRangePct": 1.62,
-      "boxPosition": 0.258,
-      "time": 1793624400000,
-      "entry": 77944.01,
+      "boxPosition": 0.498,
+      "time": 1793606400000,
+      "entry": 78246.86,
       "breakout": false,
       "breakoutTime": null,
       "leadHours": null,
       "horizonBars": 96,
       "status": "AVALIADO",
-      "mfe": 4.172225678406849,
-      "mae": -3.509685991264755,
+      "mfe": 3.769033032124214,
+      "mae": -3.883146237433688,
+      "targets": {
+        "5": false,
+        "10": false,
+        "20": false,
+        "30": false,
+        "50": false
+      },
+      "market": "CRIPTO",
+      "symbol": "BTCUSDT"
+    },
+    {
+      "name": "Double Bottom",
+      "family": "REVERSAO",
+      "direction": "BUY",
+      "stage": "FUNDO DUPLO PRÉ-NECKLINE",
+      "score": 85,
+      "level": 78878.01,
+      "distanceToBreakoutPct": 1.018,
+      "volumeRatio": 1.449,
+      "obvSlope": 30.733796468531423,
+      "obvConfirm": true,
+      "compression": false,
+      "bottomGapPct": 0.39,
+      "time": 1793610000000,
+      "entry": 78082.91,
+      "breakout": false,
+      "breakoutTime": null,
+      "leadHours": null,
+      "horizonBars": 96,
+      "status": "AVALIADO",
+      "mfe": 3.986915958946713,
+      "mae": -3.681330524182569,
       "targets": {
         "5": false,
         "10": false,
@@ -5246,37 +5080,36 @@
       "symbol": "BTCUSDT"
     },
     {
-      "name": "Rectangle Accumulation",
-      "family": "BILATERAL",
+      "name": "Double Bottom",
+      "family": "REVERSAO",
       "direction": "BUY",
-      "stage": "ACUMULAÇÃO / PRÉ-ROMPIMENTO",
-      "score": 93,
-      "level": 2278,
-      "distanceToBreakoutPct": 0.326,
-      "volumeRatio": 1.523,
-      "obvSlope": 709.1330562937054,
-      "obvConfirm": true,
+      "stage": "FUNDO DUPLO PRÉ-NECKLINE",
+      "score": 65,
+      "level": 45480,
+      "distanceToBreakoutPct": 0.96,
+      "volumeRatio": 0.727,
+      "obvSlope": -194.2594820979022,
+      "obvConfirm": false,
       "compression": false,
-      "boxRangePct": 1.48,
-      "boxPosition": 0.778,
-      "time": 1793523600000,
-      "entry": 2270.6,
+      "bottomGapPct": 0.46,
+      "time": 1797894000000,
+      "entry": 45047.52,
       "breakout": true,
-      "breakoutTime": 1793581200000,
-      "leadHours": 16,
+      "breakoutTime": 1797908400000,
+      "leadHours": 4,
       "horizonBars": 96,
       "status": "AVALIADO",
-      "mfe": 7.9009953316304005,
-      "mae": -1.9448603893243988,
+      "mfe": 12.558205201973394,
+      "mae": -0.9044449061790805,
       "targets": {
         "5": true,
-        "10": false,
+        "10": true,
         "20": false,
         "30": false,
         "50": false
       },
       "market": "CRIPTO",
-      "symbol": "ETHUSDT"
+      "symbol": "BTCUSDT"
     },
     {
       "name": "Falling Wedge",
@@ -5284,121 +5117,89 @@
       "direction": "BUY",
       "stage": "CUNHA EM FORMAÇÃO",
       "score": 65,
-      "level": 2273.22,
-      "distanceToBreakoutPct": 0.616,
-      "volumeRatio": 1.029,
-      "obvSlope": -96.25011573426421,
+      "level": 45480,
+      "distanceToBreakoutPct": 1.009,
+      "volumeRatio": 1.002,
+      "obvSlope": -243.24960244755235,
       "obvConfirm": false,
       "compression": false,
-      "hiSlope": -0.1801857585139271,
-      "loSlope": -0.05306501547989923,
-      "time": 1793559600000,
-      "entry": 2259.3,
+      "hiSlope": -55.75803921568628,
+      "loSlope": -50.74704850361213,
+      "time": 1797897600000,
+      "entry": 45025.52,
       "breakout": true,
-      "breakoutTime": 1793574000000,
-      "leadHours": 4,
-      "horizonBars": 96,
-      "status": "AVALIADO",
-      "mfe": 8.440667463373597,
-      "mae": -1.4544327889169262,
-      "targets": {
-        "5": true,
-        "10": false,
-        "20": false,
-        "30": false,
-        "50": false
-      },
-      "market": "CRIPTO",
-      "symbol": "ETHUSDT"
-    },
-    {
-      "name": "Double Bottom",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "FUNDO DUPLO PRÉ-NECKLINE",
-      "score": 70,
-      "level": 2273.22,
-      "distanceToBreakoutPct": 0.583,
-      "volumeRatio": 1.437,
-      "obvSlope": -295.20427447552066,
-      "obvConfirm": false,
-      "compression": false,
-      "bottomGapPct": 0.05,
-      "time": 1793570400000,
-      "entry": 2260.04,
-      "breakout": true,
-      "breakoutTime": 1793574000000,
-      "leadHours": 1,
-      "horizonBars": 96,
-      "status": "AVALIADO",
-      "mfe": 8.405160970602289,
-      "mae": -1.8092600130971026,
-      "targets": {
-        "5": true,
-        "10": false,
-        "20": false,
-        "30": false,
-        "50": false
-      },
-      "market": "CRIPTO",
-      "symbol": "ETHUSDT"
-    },
-    {
-      "name": "Rectangle Accumulation",
-      "family": "BILATERAL",
-      "direction": "BUY",
-      "stage": "ACUMULAÇÃO / PRÉ-ROMPIMENTO",
-      "score": 66,
-      "level": 2278,
-      "distanceToBreakoutPct": 0.795,
-      "volumeRatio": 1.437,
-      "obvSlope": -295.20427447552066,
-      "obvConfirm": false,
-      "compression": false,
-      "boxRangePct": 1.05,
-      "boxPosition": 0.244,
-      "time": 1793570400000,
-      "entry": 2260.04,
-      "breakout": true,
-      "breakoutTime": 1793581200000,
+      "breakoutTime": 1797908400000,
       "leadHours": 3,
       "horizonBars": 96,
       "status": "AVALIADO",
-      "mfe": 8.405160970602289,
-      "mae": -1.8092600130971026,
+      "mfe": 12.613202468289098,
+      "mae": -0.8560256494539065,
       "targets": {
         "5": true,
-        "10": false,
+        "10": true,
         "20": false,
         "30": false,
         "50": false
       },
       "market": "CRIPTO",
-      "symbol": "ETHUSDT"
+      "symbol": "BTCUSDT"
     },
     {
       "name": "Rectangle Accumulation",
       "family": "BILATERAL",
       "direction": "BUY",
       "stage": "ACUMULAÇÃO / PRÉ-ROMPIMENTO",
-      "score": 66,
-      "level": 2317.84,
-      "distanceToBreakoutPct": 1.332,
-      "volumeRatio": 1.6,
-      "obvSlope": -6173.80235944056,
+      "score": 74,
+      "level": 46085.11,
+      "distanceToBreakoutPct": 0.502,
+      "volumeRatio": 1.778,
+      "obvSlope": -104.67032751748224,
       "obvConfirm": false,
       "compression": false,
+      "boxRangePct": 3.64,
+      "boxPosition": 0.858,
+      "time": 1797908400000,
+      "entry": 45854.77,
+      "breakout": true,
+      "breakoutTime": 1797969600000,
+      "leadHours": 17,
+      "horizonBars": 96,
+      "status": "AVALIADO",
+      "mfe": 10.576675011127534,
+      "mae": -2.6489719608232654,
+      "targets": {
+        "5": true,
+        "10": true,
+        "20": false,
+        "30": false,
+        "50": false
+      },
+      "market": "CRIPTO",
+      "symbol": "BTCUSDT"
+    },
+    {
+      "name": "Rectangle Accumulation",
+      "family": "BILATERAL",
+      "direction": "BUY",
+      "stage": "ACUMULAÇÃO / PRÉ-ROMPIMENTO",
+      "score": 84,
+      "level": 2317.84,
+      "distanceToBreakoutPct": 0.878,
+      "volumeRatio": 0.988,
+      "obvSlope": 2132.4162804195803,
+      "obvConfirm": true,
+      "compression": false,
       "boxRangePct": 3.11,
-      "boxPosition": 0.565,
-      "time": 1793624400000,
-      "entry": 2287.38,
+      "boxPosition": 0.712,
+      "time": 1793606400000,
+      "entry": 2297.67,
       "breakout": false,
       "breakoutTime": null,
       "leadHours": null,
       "horizonBars": 96,
       "status": "AVALIADO",
-      "mfe": 7.109443992690312,
-      "mae": -3.5455411868600684,
+      "mfe": 6.629759713100669,
+      "mae": -3.977507649053169,
       "targets": {
         "5": true,
         "10": false,
@@ -9711,159 +9512,126 @@
       "symbol": "ETHUSDT"
     },
     {
-      "name": "Rectangle Accumulation",
-      "family": "BILATERAL",
+      "name": "Double Bottom",
+      "family": "REVERSAO",
       "direction": "BUY",
-      "stage": "ACUMULAÇÃO / PRÉ-ROMPIMENTO",
-      "score": 69,
-      "level": 96.28,
-      "distanceToBreakoutPct": 0.806,
-      "volumeRatio": 1.942,
-      "obvSlope": -2741.9952167832353,
+      "stage": "FUNDO DUPLO PRÉ-NECKLINE",
+      "score": 65,
+      "level": 1495.56,
+      "distanceToBreakoutPct": 0.545,
+      "volumeRatio": 0.696,
+      "obvSlope": -642.649442657343,
       "obvConfirm": false,
       "compression": false,
-      "boxRangePct": 1.07,
-      "boxPosition": 0.245,
-      "time": 1793523600000,
-      "entry": 95.51,
-      "breakout": false,
-      "breakoutTime": null,
-      "leadHours": null,
+      "bottomGapPct": 0.79,
+      "time": 1797894000000,
+      "entry": 1487.46,
+      "breakout": true,
+      "breakoutTime": 1797904800000,
+      "leadHours": 3,
       "horizonBars": 96,
       "status": "AVALIADO",
-      "mfe": 2.7536383624751304,
-      "mae": -5.915610930792592,
+      "mfe": 9.295712153604118,
+      "mae": -2.766460946848992,
       "targets": {
-        "5": false,
+        "5": true,
         "10": false,
         "20": false,
         "30": false,
         "50": false
       },
       "market": "CRIPTO",
-      "symbol": "SOLUSDT"
+      "symbol": "ETHUSDT"
     },
     {
       "name": "Falling Wedge",
       "family": "REVERSAO",
       "direction": "BUY",
       "stage": "CUNHA EM FORMAÇÃO",
-      "score": 71,
-      "level": 96,
-      "distanceToBreakoutPct": 1.191,
-      "volumeRatio": 3.347,
-      "obvSlope": -12832.009080419573,
-      "obvConfirm": false,
+      "score": 78,
+      "level": 1496,
+      "distanceToBreakoutPct": 0.513,
+      "volumeRatio": 0.751,
+      "obvSlope": 1310.5746601398607,
+      "obvConfirm": true,
       "compression": false,
-      "hiSlope": -0.02540763673890621,
-      "loSlope": -0.024767801857585273,
-      "time": 1793534400000,
-      "entry": 94.87,
-      "breakout": false,
-      "breakoutTime": null,
-      "leadHours": null,
-      "horizonBars": 96,
-      "status": "AVALIADO",
-      "mfe": 3.4468219669020694,
-      "mae": -5.280910719932541,
-      "targets": {
-        "5": false,
-        "10": false,
-        "20": false,
-        "30": false,
-        "50": false
-      },
-      "market": "CRIPTO",
-      "symbol": "SOLUSDT"
-    },
-    {
-      "name": "Double Bottom",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "FUNDO DUPLO PRÉ-NECKLINE",
-      "score": 70,
-      "level": 95.4,
-      "distanceToBreakoutPct": 1.771,
-      "volumeRatio": 2.308,
-      "obvSlope": -12588.824472027978,
-      "obvConfirm": false,
-      "compression": false,
-      "bottomGapPct": 0.72,
-      "time": 1793570400000,
-      "entry": 93.74,
+      "hiSlope": -1.7792363261093964,
+      "loSlope": -1.5074303405572724,
+      "time": 1797901200000,
+      "entry": 1488.36,
       "breakout": true,
-      "breakoutTime": 1793588400000,
-      "leadHours": 5,
+      "breakoutTime": 1797904800000,
+      "leadHours": 1,
       "horizonBars": 96,
       "status": "AVALIADO",
-      "mfe": 4.693834008960973,
-      "mae": -5.312566673778529,
+      "mfe": 9.229621865677661,
+      "mae": -2.8252573302158024,
       "targets": {
-        "5": false,
+        "5": true,
         "10": false,
         "20": false,
         "30": false,
         "50": false
       },
       "market": "CRIPTO",
-      "symbol": "SOLUSDT"
+      "symbol": "ETHUSDT"
     },
     {
       "name": "Rectangle Accumulation",
       "family": "BILATERAL",
       "direction": "BUY",
       "stage": "ACUMULAÇÃO / PRÉ-ROMPIMENTO",
-      "score": 69,
-      "level": 96,
-      "distanceToBreakoutPct": 1.116,
-      "volumeRatio": 2.537,
-      "obvSlope": -14065.260468531496,
-      "obvConfirm": false,
+      "score": 80,
+      "level": 1515,
+      "distanceToBreakoutPct": 3.72,
+      "volumeRatio": 2.592,
+      "obvSlope": 3262.0639321678327,
+      "obvConfirm": true,
       "compression": false,
-      "boxRangePct": 3.03,
-      "boxPosition": 0.624,
-      "time": 1793581200000,
-      "entry": 94.94,
-      "breakout": false,
-      "breakoutTime": null,
-      "leadHours": null,
+      "boxRangePct": 3.88,
+      "boxPosition": 0.04,
+      "time": 1797915600000,
+      "entry": 1460.66,
+      "breakout": true,
+      "breakoutTime": 1797969600000,
+      "leadHours": 15,
       "horizonBars": 96,
       "status": "AVALIADO",
-      "mfe": 3.370549820939539,
-      "mae": -6.993890878449549,
+      "mfe": 11.301055687155115,
+      "mae": -0.9824325989621241,
       "targets": {
-        "5": false,
-        "10": false,
+        "5": true,
+        "10": true,
         "20": false,
         "30": false,
         "50": false
       },
       "market": "CRIPTO",
-      "symbol": "SOLUSDT"
+      "symbol": "ETHUSDT"
     },
     {
       "name": "Rectangle Accumulation",
       "family": "BILATERAL",
       "direction": "BUY",
       "stage": "ACUMULAÇÃO / PRÉ-ROMPIMENTO",
-      "score": 66,
+      "score": 76,
       "level": 95.95,
-      "distanceToBreakoutPct": 1.653,
-      "volumeRatio": 1.562,
-      "obvSlope": -16104.346395104934,
-      "obvConfirm": false,
+      "distanceToBreakoutPct": 1.384,
+      "volumeRatio": 0.971,
+      "obvSlope": 5918.599325174803,
+      "obvConfirm": true,
       "compression": false,
       "boxRangePct": 2.97,
-      "boxPosition": 0.437,
-      "time": 1793628000000,
-      "entry": 94.39,
+      "boxPosition": 0.527,
+      "time": 1793606400000,
+      "entry": 94.64,
       "breakout": false,
       "breakoutTime": null,
       "leadHours": null,
       "horizonBars": 96,
       "status": "AVALIADO",
-      "mfe": 3.972878482890141,
-      "mae": -6.451954656213587,
+      "mfe": 3.698224852071008,
+      "mae": -6.699070160608622,
       "targets": {
         "5": false,
         "10": false,
@@ -10429,6 +10197,240 @@
       "status": "AVALIADO",
       "mfe": 1.0326635986081412,
       "mae": -8.699068357840389,
+      "targets": {
+        "5": false,
+        "10": false,
+        "20": false,
+        "30": false,
+        "50": false
+      },
+      "market": "CRIPTO",
+      "symbol": "SOLUSDT"
+    },
+    {
+      "name": "Falling Wedge",
+      "family": "REVERSAO",
+      "direction": "BUY",
+      "stage": "CUNHA EM FORMAÇÃO",
+      "score": 80,
+      "level": 89.85,
+      "distanceToBreakoutPct": 0.887,
+      "volumeRatio": 1.078,
+      "obvSlope": 3481.787129370646,
+      "obvConfirm": true,
+      "compression": false,
+      "hiSlope": -0.04436532507739942,
+      "loSlope": -0.04363261093911252,
+      "time": 1794117600000,
+      "entry": 89.06,
+      "breakout": false,
+      "breakoutTime": null,
+      "leadHours": null,
+      "horizonBars": 96,
+      "status": "AVALIADO",
+      "mfe": 1.0666966090276286,
+      "mae": -8.668313496519197,
+      "targets": {
+        "5": false,
+        "10": false,
+        "20": false,
+        "30": false,
+        "50": false
+      },
+      "market": "CRIPTO",
+      "symbol": "SOLUSDT"
+    },
+    {
+      "name": "Rectangle Accumulation",
+      "family": "BILATERAL",
+      "direction": "BUY",
+      "stage": "ACUMULAÇÃO / PRÉ-ROMPIMENTO",
+      "score": 77,
+      "level": 89.95,
+      "distanceToBreakoutPct": 0.424,
+      "volumeRatio": 1.58,
+      "obvSlope": -3035.316227272739,
+      "obvConfirm": false,
+      "compression": false,
+      "boxRangePct": 1.37,
+      "boxPosition": 0.689,
+      "time": 1794146400000,
+      "entry": 89.57,
+      "breakout": false,
+      "breakoutTime": null,
+      "leadHours": null,
+      "horizonBars": 96,
+      "status": "AVALIADO",
+      "mfe": 0.4912359048788728,
+      "mae": -10.17081612146924,
+      "targets": {
+        "5": false,
+        "10": false,
+        "20": false,
+        "30": false,
+        "50": false
+      },
+      "market": "CRIPTO",
+      "symbol": "SOLUSDT"
+    },
+    {
+      "name": "Three Rising Valleys",
+      "family": "REVERSAO",
+      "direction": "BUY",
+      "stage": "PRÉ-ROMPIMENTO",
+      "score": 75,
+      "level": 89.93,
+      "distanceToBreakoutPct": 0.977,
+      "volumeRatio": 2.157,
+      "obvSlope": -2662.1527062937134,
+      "obvConfirm": false,
+      "compression": false,
+      "structure": {
+        "rise1Pct": 0.12,
+        "rise2Pct": 0.07
+      },
+      "time": 1794153600000,
+      "entry": 89.06,
+      "breakout": false,
+      "breakoutTime": null,
+      "leadHours": null,
+      "horizonBars": 96,
+      "status": "AVALIADO",
+      "mfe": 1.0666966090276286,
+      "mae": -9.656411408039533,
+      "targets": {
+        "5": false,
+        "10": false,
+        "20": false,
+        "30": false,
+        "50": false
+      },
+      "market": "CRIPTO",
+      "symbol": "SOLUSDT"
+    },
+    {
+      "name": "Falling Wedge",
+      "family": "REVERSAO",
+      "direction": "BUY",
+      "stage": "CUNHA EM FORMAÇÃO",
+      "score": 84,
+      "level": 88.07,
+      "distanceToBreakoutPct": 1.183,
+      "volumeRatio": 0.718,
+      "obvSlope": 31381.832940559438,
+      "obvConfirm": true,
+      "compression": true,
+      "hiSlope": -0.04205366357069133,
+      "loSlope": -0.015335397316821391,
+      "time": 1794240000000,
+      "entry": 87.04,
+      "breakout": false,
+      "breakoutTime": null,
+      "leadHours": null,
+      "horizonBars": 96,
+      "status": "AVALIADO",
+      "mfe": 0.09191176470588758,
+      "mae": -10.477941176470596,
+      "targets": {
+        "5": false,
+        "10": false,
+        "20": false,
+        "30": false,
+        "50": false
+      },
+      "market": "CRIPTO",
+      "symbol": "SOLUSDT"
+    },
+    {
+      "name": "Rectangle Accumulation",
+      "family": "BILATERAL",
+      "direction": "BUY",
+      "stage": "ACUMULAÇÃO / PRÉ-ROMPIMENTO",
+      "score": 78,
+      "level": 88.46,
+      "distanceToBreakoutPct": 2.195,
+      "volumeRatio": 0.675,
+      "obvSlope": 39190.42513286714,
+      "obvConfirm": true,
+      "compression": true,
+      "boxRangePct": 3.9,
+      "boxPosition": 0.428,
+      "time": 1794247200000,
+      "entry": 86.56,
+      "breakout": false,
+      "breakoutTime": null,
+      "leadHours": null,
+      "horizonBars": 96,
+      "status": "AVALIADO",
+      "mfe": 0.6469500924214389,
+      "mae": -9.981515711645105,
+      "targets": {
+        "5": false,
+        "10": false,
+        "20": false,
+        "30": false,
+        "50": false
+      },
+      "market": "CRIPTO",
+      "symbol": "SOLUSDT"
+    },
+    {
+      "name": "Double Bottom",
+      "family": "REVERSAO",
+      "direction": "BUY",
+      "stage": "FUNDO DUPLO PRÉ-NECKLINE",
+      "score": 77,
+      "level": 88.07,
+      "distanceToBreakoutPct": 1.674,
+      "volumeRatio": 0.672,
+      "obvSlope": 24594.06554545455,
+      "obvConfirm": true,
+      "compression": false,
+      "bottomGapPct": 0.39,
+      "time": 1794254400000,
+      "entry": 86.62,
+      "breakout": false,
+      "breakoutTime": null,
+      "leadHours": null,
+      "horizonBars": 96,
+      "status": "AVALIADO",
+      "mfe": 0.47333179404294157,
+      "mae": -10.043869776033254,
+      "targets": {
+        "5": false,
+        "10": false,
+        "20": false,
+        "30": false,
+        "50": false
+      },
+      "market": "CRIPTO",
+      "symbol": "SOLUSDT"
+    },
+    {
+      "name": "Three Rising Valleys",
+      "family": "REVERSAO",
+      "direction": "BUY",
+      "stage": "PRÉ-ROMPIMENTO",
+      "score": 74,
+      "level": 88.07,
+      "distanceToBreakoutPct": 1.674,
+      "volumeRatio": 0.672,
+      "obvSlope": 24594.06554545455,
+      "obvConfirm": true,
+      "compression": false,
+      "structure": {
+        "rise1Pct": 0.79,
+        "rise2Pct": 0.4
+      },
+      "time": 1794254400000,
+      "entry": 86.62,
+      "breakout": false,
+      "breakoutTime": null,
+      "leadHours": null,
+      "horizonBars": 96,
+      "status": "AVALIADO",
+      "mfe": 0.47333179404294157,
+      "mae": -10.043869776033254,
       "targets": {
         "5": false,
         "10": false,
