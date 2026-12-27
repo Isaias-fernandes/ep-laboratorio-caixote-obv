@@ -16,6 +16,8 @@ on:
       - 'automation/track-experiment.mjs'
       - 'automation/timing-observer-ab.mjs'
       - 'automation/timing-observer-ab.test.mjs'
+      - 'automation/motor2-v2-shadow.mjs'
+      - 'automation/motor2-v2-shadow.test.mjs'
       - 'quality/ep-timing-v1.mjs'
       - 'quality/ep-timing-cycle-v1.mjs'
 
@@ -48,7 +50,7 @@ jobs:
         with:
           node-version: '24'
       - name: Validar integração A/B
-        run: node --test automation/tidb-ab.test.mjs automation/timing-observer-ab.test.mjs
+        run: node --test automation/tidb-ab.test.mjs automation/timing-observer-ab.test.mjs automation/motor2-v2-shadow.test.mjs
       - name: Validar sintaxe da coleta
         run: node --check automation/scan-modelos-ab-all-assets.mjs
       - name: Medir A, B e A seguido de B no TiDB
