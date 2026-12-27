@@ -18,6 +18,15 @@ on:
       - 'automation/timing-observer-ab.test.mjs'
       - 'automation/motor2-v2-shadow.mjs'
       - 'automation/motor2-v2-shadow.test.mjs'
+      - 'automation/institutional-shadow-integration.mjs'
+      - 'automation/institutional-context-v1.mjs'
+      - 'automation/portfolio-risk-shadow.mjs'
+      - 'automation/pairs-shadow.mjs'
+      - 'automation/institutional-shadow-integration.test.mjs'
+      - 'automation/institutional-context-v1.test.mjs'
+      - 'automation/portfolio-pairs-common.mjs'
+      - 'automation/portfolio-pairs-shadow.test.mjs'
+      - 'automation/tidb-ab.test.mjs'
       - 'quality/ep-timing-v1.mjs'
       - 'quality/ep-timing-cycle-v1.mjs'
 
@@ -50,7 +59,7 @@ jobs:
         with:
           node-version: '24'
       - name: Validar integração A/B
-        run: node --test automation/tidb-ab.test.mjs automation/timing-observer-ab.test.mjs automation/motor2-v2-shadow.test.mjs
+        run: node --test automation/tidb-ab.test.mjs automation/timing-observer-ab.test.mjs automation/motor2-v2-shadow.test.mjs automation/institutional-shadow-integration.test.mjs automation/institutional-context-v1.test.mjs automation/portfolio-pairs-shadow.test.mjs
       - name: Validar sintaxe da coleta
         run: node --check automation/scan-modelos-ab-all-assets.mjs
       - name: Medir A, B e A seguido de B no TiDB
