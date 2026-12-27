@@ -51,7 +51,7 @@ function baseline(asset,now){
 export function collectPortfolioRisk({assets=[],observedAt,previous}){
  const now=stamp(observedAt);if(!Number.isFinite(now))throw Error('invalid observedAt');
  const cfg=RISK_CONFIG,bySymbol=new Map(assets.map(a=>[a.symbol,a])),records=[];
- const old=previous?.version===RISK_VERSION?previous:{},open=[],unverified=old.unverified??[],seen={...(old.seen??{})};
+ const old=previous?.version===RISK_VERSION?previous:{},open=[],unverified=[...(old.unverified??[])],seen={...(old.seen??{})};
  let realized=old.realizedNetUsd??0,closedCount=old.closedCount??0,peak=old.peakVerifiedEquityUsd??cfg.capitalUsd,drawdown=old.maxVerifiedRealizedDrawdownPct??0;
  // If a symbol is temporarily absent, keep reservation and previous state; absence is not a completed trade.
  for(const original of old.open??[]){
