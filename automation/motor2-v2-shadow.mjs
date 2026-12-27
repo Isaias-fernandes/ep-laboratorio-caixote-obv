@@ -85,14 +85,22 @@ export function follow(event,bars,ms,observedAt,source){
     const favorable=100*(e.side==='BUY'?b.h/e.entry-1:1-b.l/e.entry),adverse=100*(e.side==='BUY'?b.l/e.entry-1:1-b.h/e.entry);
     if(favorable>e.mfe){e.mfe=favorable;e.minutesToMfe=(b.t+ms-e.entryTime)/60000;}
     if(adverse<e.mae){e.mae=adverse;e.minutesToMae=(b.t+ms-e.entryTime)/60000;}
-    const hitStop=adverse<=-CONFIG.stop;
-    for(const target of CONFIG.targets)if(!e.targetBeforeStop[target]){
-      if(favorable>=target&&hitStop)e.targetBeforeStop[target]='AMBIGUOUS';
+    const hitStop=adverse<=-CONFIG.stop,opening=(e.side==='BUY'?1:-1)*(b.o/e.entry-1)*100;
+    e.targetTimes??={};e.fixedWindows??={};
+    if(e.firstPositiveCloseMinutes==null&&(e.side==='BUY'?b.c>e.entry:b.c<e.entry))e.firstPositiveCloseMinutes=(b.t+ms-e.entryTime)/60000;
+    for(const target of CONFIG.targets){
+      if(favorable>=target&&e.targetTimes[target]==null)e.targetTimes[target]=(b.t+ms-e.entryTime)/60000;
+      if(e.targetBeforeStop[target])continue;
+      if(opening<=-CONFIG.stop)e.targetBeforeStop[target]='STOP_FIRST';
+      else if(opening>=target)e.targetBeforeStop[target]='TARGET_FIRST';
+      else if(favorable>=target&&hitStop)e.targetBeforeStop[target]='AMBIGUOUS';
       else if(hitStop)e.targetBeforeStop[target]='STOP_FIRST';
       else if(favorable>=target)e.targetBeforeStop[target]='TARGET_FIRST';
     }
+    for(const minutes of [60,240,1440,10080])if(b.t+ms-e.entryTime===minutes*60000)
+      e.fixedWindows[minutes]={mfe:e.mfe,mae:e.mae,minutesToMfe:e.minutesToMfe??null,minutesToMae:e.minutesToMae??null,closeReturnPct:100*(e.side==='BUY'?b.c/e.entry-1:1-b.c/e.entry),targetBeforeStop:{...e.targetBeforeStop}};
     e.lastCandle=b.t;e.count++;
-    if(e.count>=CONFIG.followBars){e.status='COMPLETED';e.trackingStatus='COMPLETED';break;}
+    if(e.count>=CONFIG.followBars){e.status='COMPLETED';e.trackingStatus='COMPLETED';for(const target of CONFIG.targets)e.targetBeforeStop[target]??='TIMEOUT';break;}
   }
   return e;
 }
