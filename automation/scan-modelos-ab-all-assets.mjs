@@ -1,4 +1,5 @@
 import {resume,persist,confirm,update,motorContext} from './tidb-ab.mjs';
+import {collectShadow,PERIODS} from './motor2-v2-shadow.mjs';
 import {collectTiming,timingForSide} from './timing-observer-ab.mjs';
 import {readJson} from './json-store.mjs';
 import {recoverMinutes} from './recover-candles.mjs';
@@ -61,7 +62,7 @@ const pilotOnly=['HYPEUSDT','WLFIUSDT','TRUMPUSDT','JTOUSDT','JASMYUSDT',
 const okxSymbols=new Set(['LITUSDT','OKBUSDT','REUSDT']);
 async function okx(symbol,interval){
   const inst=symbol.slice(0,-4)+'-USDT';
-  const bar=interval==='1h'?'1H':interval;
+  const bar=interval==='1h'?'1H':interval==='4h'?'4H':interval;
   await sleep(120);
   const p=await json('https://www.okx.com/api/v5/market/candles?instId='+inst+'&bar='+bar+'&limit=260');
   if(p.code!=='0'||!Array.isArray(p.data))throw Error('OKX indisponível '+inst);
@@ -79,7 +80,7 @@ async function main(){
       .map(e=>({...e,legacy:true}))};
   }
   const events=prev.events,prevMap=new Map(prev.latest.map(x=>[x.symbol,x]));
-  const latest=[],errors=[],timingObservations=[];
+  const latest=[],errors=[],timingObservations=[],shadowRecords=[];
   let ok=0, pilot=[];
   try{
     const p=await json('https://ep-whale-api.isaiasf59.workers.dev/analytics/five-motors');
@@ -119,6 +120,17 @@ async function main(){
       const timing=collectTiming({symbol,raw:row.raw,sources:row.sources,observedAt:row.updatedAt,previous:before?.timingV1});
       timingObservations.push(...timing.observations);
       row.timingV1=timing.snapshot;
+      // Independent shadow; only H4 needs an additional market request on a new candle.
+      row.m2Shadow=before?.m2Shadow;row.m2ShadowPrior=before?.m2Shadow;
+      try{
+        const raw={...row.raw},sources={...row.sources},skip=[];
+        const lastH4=before?.m2Shadow?.byTimeframe?.['4h'];
+        const h4ms=PERIODS['4h'];
+        if(lastH4?.health==='OK'&&lastH4.candleTime===Math.floor(Date.now()/h4ms)*h4ms-h4ms)skip.push('4h');
+        else try{const g=await (okxSymbols.has(symbol)?okx:crypto)(symbol,'4h');raw['4h']=g.rows;sources['4h']=g.source;}catch(e){console.warn(symbol,'Shadow H4:',String(e.message).slice(0,120));}
+        const shadow=collectShadow({symbol,raw,sources,observedAt:new Date().toISOString(),previous:before?.m2Shadow,skip});
+        row.m2Shadow=shadow.snapshot;shadowRecords.push(...shadow.records);
+      }catch(e){console.warn(symbol,'Shadow M2:',String(e.message).slice(0,120));}
       for(const model of ['A','B']){
         const r=row[model],prior=before?.[model];
         if(!['PROMISSOR','FORTE'].includes(r.state))continue;
@@ -139,9 +151,9 @@ async function main(){
   }
   if(!ok)throw Error('Nenhum ativo atualizado');
   confirm(events);
-  await persist(events,latest,undefined,timingObservations);
+  await persist(events,latest,undefined,timingObservations,shadowRecords);
   console.log({analyzed:ok,failed:errors.length,events:events.length,
-    timingObservations:timingObservations.length,timingAssets:latest.filter(x=>x.timingV1).length,
+    shadowRecords:shadowRecords.length,timingObservations:timingObservations.length,timingAssets:latest.filter(x=>x.timingV1).length,
     pilotReceived:pilot.length,withMotors:latest.filter(x=>x.motorContext).length,pairs:events.filter(x=>x.model==='A_B').length});
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1});
