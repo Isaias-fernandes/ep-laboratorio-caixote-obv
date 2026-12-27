@@ -1,0 +1,33 @@
+name: EP institutional shadow CI
+on:
+  pull_request:
+    paths:
+      - 'automation/**'
+      - '.github/workflows/institutional-shadow-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'automation/institutional-*.mjs'
+      - 'automation/portfolio-*.mjs'
+      - 'automation/pairs-shadow.mjs'
+      - 'automation/tidb-ab.mjs'
+      - '.github/workflows/institutional-shadow-ci.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: node --test automation/institutional-context-v1.test.mjs automation/portfolio-pairs-shadow.test.mjs automation/institutional-shadow-integration.test.mjs automation/tidb-ab.test.mjs automation/timing-observer-ab.test.mjs automation/motor2-v2-shadow.test.mjs
+      - run: node --check automation/scan-modelos-ab-all-assets.mjs
