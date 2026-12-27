@@ -1,5 +1,6 @@
-import {resume,persist,confirm,update,motorContext} from './tidb-ab.mjs';
-import {collectShadow,PERIODS} from './motor2-v2-shadow.mjs';
+import {resume,persist,confirm,update,motorContext,request} from './tidb-ab.mjs';
+import {collectInstitutionalCycle,prepareH4Cache,reusableH4,H4_MS} from './institutional-shadow-integration.mjs';
+import {collectShadow} from './motor2-v2-shadow.mjs';
 import {collectTiming,timingForSide} from './timing-observer-ab.mjs';
 import {readJson} from './json-store.mjs';
 import {recoverMinutes} from './recover-candles.mjs';
@@ -47,7 +48,7 @@ function cats(tf,mode,side='BUY'){
 }
 function choose(tf,mode){const buy=cats(tf,mode,'BUY'),sell=cats(tf,mode,'SELL');return buy.total>=sell.total?buy:sell}
 async function json(url,headers={}){const r=await fetch(url,{headers,signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error(`${r.status} ${url}`);return r.json()}
-async function crypto(symbol,interval){const cached=sharedCache.pairs[symbol]?.cache||[],ms=TF_MS[interval];if(interval==='1h'&&cached.length>=260&&cached.at(-1).t===Math.floor(Date.now()/ms)*ms-ms)return{source:'SHARED_H1_CACHE',rows:cached.slice(-260)};const errs=[];for(const base of ['https://data-api.binance.vision','https://api.binance.com']){try{await sleep(70);const j=await json(`${base}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=260`);return{source:base.includes('vision')?'BINANCE_DATA':'BINANCE',rows:j.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}))}}catch(e){errs.push(e.message)}}throw Error(errs.join(' | '))}
+async function crypto(symbol,interval,ignoreCache=false){const cached=sharedCache.pairs[symbol]?.cache||[],ms=TF_MS[interval];if(!ignoreCache&&interval==='1h'&&cached.length>=260&&cached.at(-1).t===Math.floor(Date.now()/ms)*ms-ms)return{source:'SHARED_H1_CACHE',rows:cached.slice(-260)};const errs=[];for(const base of ['https://data-api.binance.vision','https://api.binance.com']){try{await sleep(70);const j=await json(`${base}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=260`);return{source:base.includes('vision')?'BINANCE_DATA':'BINANCE',rows:j.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}))}}catch(e){errs.push(e.message)}}throw Error(errs.join(' | '))}
 function load(){if(fs.existsSync(OUT))return readJson(OUT,{events:[],latest:[]});if(fs.existsSync(OUT+'.gz'))return JSON.parse(gunzipSync(fs.readFileSync(OUT+'.gz')).toString('utf8'));return{events:[],latest:[]};}
 import {loadActive} from './experiment-storage.mjs';
 import fs from 'node:fs';
@@ -80,7 +81,7 @@ async function main(){
       .map(e=>({...e,legacy:true}))};
   }
   const events=prev.events,prevMap=new Map(prev.latest.map(x=>[x.symbol,x]));
-  const latest=[],errors=[],timingObservations=[],shadowRecords=[];
+  const latest=[],errors=[],timingObservations=[],shadowRecords=[],institutionalAssets=[];
   let ok=0, pilot=[];
   try{
     const p=await json('https://ep-whale-api.isaiasf59.workers.dev/analytics/five-motors');
@@ -120,17 +121,43 @@ async function main(){
       const timing=collectTiming({symbol,raw:row.raw,sources:row.sources,observedAt:row.updatedAt,previous:before?.timingV1});
       timingObservations.push(...timing.observations);
       row.timingV1=timing.snapshot;
-      // Independent shadow; only H4 needs an additional market request on a new candle.
+      // H4 context is shared with M2. The bounded cache is stored only in TiDB,
+      // and reused solely while the expected closed H4 bar is unchanged.
       row.m2Shadow=before?.m2Shadow;row.m2ShadowPrior=before?.m2Shadow;
+      row.institutionalH4=before?.institutionalH4;
+      row.institutionalTrack=before?.institutionalTrack;row.institutionalTrackPrior=before?.institutionalTrack;
+      const institutionalRaw={...row.raw},institutionalSources={...row.sources};
+      const skip=[],lastH4=before?.m2Shadow?.byTimeframe?.['4h'];
+      const h4StillCurrent=lastH4?.health==='OK'&&lastH4.candleTime===Math.floor(Date.now()/H4_MS)*H4_MS-H4_MS;
+      if(h4StillCurrent)skip.push('4h');
       try{
-        const raw={...row.raw},sources={...row.sources},skip=[];
-        const lastH4=before?.m2Shadow?.byTimeframe?.['4h'];
-        const h4ms=PERIODS['4h'];
-        if(lastH4?.health==='OK'&&lastH4.candleTime===Math.floor(Date.now()/h4ms)*h4ms-h4ms)skip.push('4h');
-        else try{const g=await (okxSymbols.has(symbol)?okx:crypto)(symbol,'4h');raw['4h']=g.rows;sources['4h']=g.source;}catch(e){console.warn(symbol,'Shadow H4:',String(e.message).slice(0,120));}
-        const shadow=collectShadow({symbol,raw,sources,observedAt:new Date().toISOString(),previous:before?.m2Shadow,skip});
+        // On a new H4 candle, M2 also needs its full source history. If the
+        // M2 state is current, 96 cached H4 candles suffice for regime analysis.
+        if(h4StillCurrent&&reusableH4(row.institutionalH4)){
+          institutionalRaw['4h']=row.institutionalH4.bars;institutionalSources['4h']=row.institutionalH4.source;
+        }else{
+          const g=await (okxSymbols.has(symbol)?okx:crypto)(symbol,'4h');
+          const acquiredAt=new Date().toISOString();
+          const cache=prepareH4Cache(g.rows,g.source,acquiredAt);
+          if(cache){row.institutionalH4=cache;institutionalRaw['4h']=g.rows;institutionalSources['4h']=g.source;}
+          else console.warn(symbol,'Institutional H4 invalid or stale');
+        }
+      }catch(e){console.warn(symbol,'Shadow H4:',String(e.message).slice(0,120));}
+      const institutionalObservedAt=new Date().toISOString();
+      try{
+        const shadow=collectShadow({symbol,raw:institutionalRaw,sources:institutionalSources,observedAt:institutionalObservedAt,previous:before?.m2Shadow,skip});
         row.m2Shadow=shadow.snapshot;shadowRecords.push(...shadow.records);
       }catch(e){console.warn(symbol,'Shadow M2:',String(e.message).slice(0,120));}
+      // Generic shared-cache labels cannot establish venue for statistical pairs.
+      // Refresh only the six-symbol pilot directly if necessary; do not alter A/B or M2 inputs.
+      if(['BTCUSDT','ETHUSDT','AAVEUSDT','XRPUSDT','ZECUSDT','NEARUSDT'].includes(symbol)&&institutionalSources['1h']==='SHARED_H1_CACHE'){
+        try{const g=await crypto(symbol,'1h',true);institutionalRaw['1h']=g.rows;institutionalSources['1h']=g.source;}
+        catch(e){console.warn(symbol,'Institutional H1 direct:',String(e.message).slice(0,120));}
+      }
+      const institutionalActualAt=new Date().toISOString();
+      // Per-asset timestamps are frozen at acquisition; global simulations
+      // must establish entries no earlier than actual observation timestamps.
+      institutionalAssets.push({symbol,raw:institutionalRaw,sources:institutionalSources,observedAt:institutionalActualAt,m2Shadow:row.m2Shadow,h4AcquiredAt:row.institutionalH4?.acquiredAt??null});
       for(const model of ['A','B']){
         const r=row[model],prior=before?.[model];
         if(!['PROMISSOR','FORTE'].includes(r.state))continue;
@@ -151,9 +178,24 @@ async function main(){
   }
   if(!ok)throw Error('Nenhum ativo atualizado');
   confirm(events);
-  await persist(events,latest,undefined,timingObservations,shadowRecords);
+  const beforeGlobal=prevMap.get('BTCUSDT')?.institutionalGlobal;
+  const btcState=latest.find(x=>x.symbol==='BTCUSDT');
+  let flowSnapshot=null,institutionalRecords=[];
+  try{flowSnapshot=await request('/ingest/flow/latest');}
+  catch(e){console.warn('Institutional flow unavailable:',String(e.message).slice(0,120));}
+  try{
+    const study=collectInstitutionalCycle({assets:institutionalAssets,observedAt:new Date().toISOString(),previous:beforeGlobal,previousByAsset:Object.fromEntries([...prevMap].map(([symbol,value])=>[symbol,value.institutionalTrack])),flowSnapshot});
+    institutionalRecords=study.records;
+    for(const row of latest)if(study.byAsset[row.symbol])row.institutionalTrack=study.byAsset[row.symbol];
+    if(btcState){btcState.institutionalGlobal=study.snapshot;btcState.institutionalGlobalPrior=beforeGlobal;}
+    console.log('Institutional cycle:',JSON.stringify(study.summary));
+  }catch(e){
+    if(btcState){btcState.institutionalGlobal=beforeGlobal;btcState.institutionalGlobalPrior=beforeGlobal;}
+    console.warn('Institutional cycle failure:',String(e.message).slice(0,120));
+  }
+  await persist(events,latest,undefined,timingObservations,shadowRecords,institutionalRecords);
   console.log({analyzed:ok,failed:errors.length,events:events.length,
-    shadowRecords:shadowRecords.length,timingObservations:timingObservations.length,timingAssets:latest.filter(x=>x.timingV1).length,
+    institutionalRecords:institutionalRecords.length,shadowRecords:shadowRecords.length,timingObservations:timingObservations.length,timingAssets:latest.filter(x=>x.timingV1).length,
     pilotReceived:pilot.length,withMotors:latest.filter(x=>x.motorContext).length,pairs:events.filter(x=>x.model==='A_B').length});
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1});

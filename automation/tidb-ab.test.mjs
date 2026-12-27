@@ -53,3 +53,16 @@ test('falha do shadow preserva checkpoint anterior sem bloquear persistência A/
  assert.equal(pages[0][0].pattern,'EP_AB_A');
  assert.equal(pages.at(-1)[0].data.m2Shadow.version,'old');
 });
+
+test('institutional receipt failure retains only affected global checkpoint and still saves A/B and M2',async()=>{
+ const latest=[{symbol:'BTCUSDT',market:'CRIPTO',last:{t:0},updatedAt:'2026-12-27T00:01:00Z',m2Shadow:{version:'m2-new'},m2ShadowPrior:{version:'m2-old'},institutionalGlobal:{portfolio:{new:true}},institutionalGlobalPrior:{portfolio:{old:true}}}];
+ const shadow=[{id:'m2v2-test',pattern:'EP_MOTOR2_V2_BASELINE'}],institutional=[{id:'test-inst',pattern:'EP_INSTITUTIONAL_TEST'}],pages=[];
+ await assert.rejects(persist([event('A',0)],latest,async(_,b)=>{
+   pages.push(b.signals);
+   if(b.signals[0].pattern==='EP_INSTITUTIONAL_TEST')throw Error('institutional fail');
+   return {storedSignals:b.signals.length};
+ },[],shadow,institutional),/institutional fail/);
+ assert.equal(pages[0][0].pattern,'EP_AB_A');
+ assert.equal(pages.at(-1)[0].data.m2Shadow.version,'m2-new');
+ assert.equal(pages.at(-1)[0].data.institutionalGlobal.portfolio.old,true);
+});

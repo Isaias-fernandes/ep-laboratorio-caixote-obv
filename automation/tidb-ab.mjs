@@ -60,7 +60,7 @@ export function update(e,candles,now=Date.now()){
   }
   trackExperiment(e,candles.filter(c=>c.t+60000<=now),60000,7*day,now);
 }
-export async function persist(events,latest,call=request,timingObservations=[],shadowRecords=[]){
+export async function persist(events,latest,call=request,timingObservations=[],shadowRecords=[],institutionalRecords=[]){
   const observedAt=iso(Date.now());
   async function send(records){
     let page=[],size=0;
@@ -86,14 +86,18 @@ export async function persist(events,latest,call=request,timingObservations=[],s
   // Shadow receipts precede their independent state checkpoint.
   let shadowWriteError=null;
   try{await send(shadowRecords);}catch(e){shadowWriteError=e;console.error('M2 shadow receipt failure:',e.message);}
-  // A/B continues independently; preserve previous shadow checkpoint on any failed batch.
-  await send(latest.filter(r=>!r.stale).map(({symbol,market,A,B,ruleVersion,last,updatedAt,motorContext,timingV1,m2Shadow,m2ShadowPrior})=>({
+  let institutionalWriteError=null;
+  try{await send(institutionalRecords);}catch(e){institutionalWriteError=e;console.error('Institutional receipt failure:',e.message);}
+  // A/B continues independently; preserve the affected experimental checkpoint on failure.
+  await send(latest.filter(r=>!r.stale).map(({symbol,market,A,B,ruleVersion,last,updatedAt,motorContext,timingV1,m2Shadow,m2ShadowPrior,institutionalH4,institutionalGlobal,institutionalGlobalPrior,institutionalTrack,institutionalTrackPrior})=>({
     id:'ep-ab-v1:state:'+symbol,symbol,interval:'1m',direction:'NEUTRAL',status:'STATE',score:0,
     pattern:'EP_AB_STATE',candle_time:iso(last.t),created_at:updatedAt,updated_at:observedAt,
-    data:{symbol,market,A,B,ruleVersion,updatedAt,motorContext,...(timingV1?{timingV1}:{}),...((shadowWriteError?m2ShadowPrior:m2Shadow)?{m2Shadow:shadowWriteError?m2ShadowPrior:m2Shadow}:{})}})));
+    data:{symbol,market,A,B,ruleVersion,updatedAt,motorContext,...(timingV1?{timingV1}:{}),...((shadowWriteError?m2ShadowPrior:m2Shadow)?{m2Shadow:shadowWriteError?m2ShadowPrior:m2Shadow}:{}),...(institutionalH4?{institutionalH4}:{}),...((institutionalWriteError?institutionalTrackPrior:institutionalTrack)?{institutionalTrack:institutionalWriteError?institutionalTrackPrior:institutionalTrack}:{}),...((institutionalWriteError?institutionalGlobalPrior:institutionalGlobal)?{institutionalGlobal:institutionalWriteError?institutionalGlobalPrior:institutionalGlobal}:{})}})));
   console.log('TiDB M2 shadow receipts: '+(shadowWriteError?'PARTIAL/FAILED':shadowRecords.length+' records'));
   console.log('TiDB timing receipts: '+timingObservations.length+' observations; '+latest.filter(x=>x.timingV1&&!x.stale).length+' checkpoints');
+  console.log('TiDB institutional receipts: '+(institutionalWriteError?'PARTIAL/FAILED':institutionalRecords.length+' records'));
   if(shadowWriteError)throw shadowWriteError;
+  if(institutionalWriteError)throw institutionalWriteError;
 }
 export function motorContext(p,row){
   const age=Date.parse(row.updatedAt)-Date.parse(p?.checked_at);
