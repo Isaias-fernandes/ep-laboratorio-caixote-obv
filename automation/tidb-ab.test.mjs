@@ -34,3 +34,22 @@ test('retoma por cursor e rejeita recibo incompleto',async()=>{
   const data=await resume(async()=>({rows:rows.splice(0,100)}));assert.equal(data.events.length,101);
   await assert.rejects(persist(data.events,[],async()=>({storedSignals:0})));
 });
+
+test('checkpoint M2 só avança depois dos recibos independentes',async()=>{
+ const latest=[{symbol:'BTCUSDT',market:'CRIPTO',last:{t:0},updatedAt:'2026-12-27T00:01:00Z',m2Shadow:{version:'new'},m2ShadowPrior:{version:'old'}}];
+ const shadow=[{id:'m2v2-test',pattern:'EP_MOTOR2_V2_BASELINE'}],pages=[];
+ await persist([],latest,async(_,b)=>{pages.push(b.signals);return {storedSignals:b.signals.length};},[],shadow);
+ assert.equal(pages[0][0].pattern,'EP_MOTOR2_V2_BASELINE');
+ assert.equal(pages[1][0].data.m2Shadow.version,'new');
+});
+test('falha do shadow preserva checkpoint anterior sem bloquear persistência A/B',async()=>{
+ const latest=[{symbol:'BTCUSDT',market:'CRIPTO',last:{t:0},updatedAt:'2026-12-27T00:01:00Z',m2Shadow:{version:'new'},m2ShadowPrior:{version:'old'}}];
+ const shadow=[{id:'m2v2-test',pattern:'EP_MOTOR2_V2_BASELINE'}],pages=[];
+ await assert.rejects(persist([event('A',0)],latest,async(_,b)=>{
+   pages.push(b.signals);
+   if(b.signals[0].pattern==='EP_MOTOR2_V2_BASELINE')throw Error('shadow fail');
+   return {storedSignals:b.signals.length};
+ },[],shadow),/shadow fail/);
+ assert.equal(pages[0][0].pattern,'EP_AB_A');
+ assert.equal(pages.at(-1)[0].data.m2Shadow.version,'old');
+});
