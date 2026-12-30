@@ -1,4 +1,5 @@
 // Official EP server motor formulas, copied without threshold changes.
+import {buildFiveMotorReceipt,buildFiveMotorCandles} from "./five-motor-receipt-v1.mjs";
 
 const avg = (a:number[]) => a.length ? a.reduce((s,x)=>s+x,0)/a.length : 0;
 const clamp = (n:number,a:number,b:number) => Math.max(a,Math.min(b,n));
@@ -153,14 +154,20 @@ async function json(url: string, options: RequestInit = {}) {
 
 const okxAssets = new Set(['LIT', 'OKB', 'RE', 'JTO', 'JASMY', 'W', 'STRK']);
 
+async function captureCandles(request:()=>Promise<any>) {
+  const candleRequestStartedMs=Date.now();
+  const value=await request();
+  return {value,candleRequestStartedMs,candleReceivedMs:Date.now()};
+}
 async function binanceInputs(symbol: string) {
-  return Promise.all([
-    json(`${spotBase}/api/v3/klines?symbol=${symbol}&interval=5m&limit=220`),
+  const [capture,...rest]=await Promise.all([
+    captureCandles(()=>json(`${spotBase}/api/v3/klines?symbol=${symbol}&interval=5m&limit=220`)),
     json(`${spotBase}/api/v3/ticker/24hr?symbol=${symbol}`),
     json(`${spotBase}/api/v3/depth?symbol=${symbol}&limit=100`),
     json(`${futuresBase}/fapi/v1/premiumIndex?symbol=${symbol}`),
     json(`${futuresBase}/futures/data/openInterestHist?symbol=${symbol}&period=5m&limit=30`),
   ]);
+  return [capture.value,...rest,capture];
 }
 
 async function okx(path: string) {
@@ -174,13 +181,15 @@ async function okx(path: string) {
 async function okxInputs(asset: string) {
   const spot = asset + '-USDT';
   const swap = spot + '-SWAP';
-  const [raw, [ticker], [book], [funding], interest] = await Promise.all([
-    okx(`/api/v5/market/candles?instId=${spot}&bar=5m&limit=220`),
+  const [capture, [ticker], [book], [funding], interest] = await Promise.all([
+    captureCandles(()=>okx(`/api/v5/market/candles?instId=${spot}&bar=5m&limit=220`)),
     okx(`/api/v5/market/ticker?instId=${spot}`),
     okx(`/api/v5/market/books?instId=${spot}&sz=100`),
     okx(`/api/v5/public/funding-rate?instId=${swap}`),
     okx(`/api/v5/rubik/stat/contracts/open-interest-history?instId=${swap}&period=5m&limit=30`),
   ]);
+  const raw=capture.value;
+  const confirmedTimes=raw.filter(row=>String(row[8])==="1").map(row=>Number(row[0]));
   const klines = raw.reverse().map(row => [...row.slice(0, 6), null, null, null, 0]);
   const start = Number(klines.at(-20)?.[0]);
   if (!start) throw Error('Incomplete OKX M5 history');
@@ -218,7 +227,7 @@ async function okxInputs(asset: string) {
   const oi = interest.map(row => ({ timestamp: row[0], sumOpenInterest: row[1] }))
     .sort((left, right) => Number(left.timestamp) - Number(right.timestamp));
   return [klines, { lastPrice: ticker.last, priceChangePercent: change },
-    book, { lastFundingRate: funding.fundingRate }, oi];
+    book, { lastFundingRate: funding.fundingRate }, oi,{...capture,confirmedTimes}];
 }
 
 async function evaluate(asset: string) {
@@ -233,8 +242,10 @@ async function evaluate(asset: string) {
   }
 }
 async function evaluateVenue(asset: string, symbol: string, useOkx: boolean) {
+  const marketReadStartedMs=Date.now();
   const inputs = useOkx ? await okxInputs(asset) : await binanceInputs(symbol);
-  const [klines, ticker, depth, funding, oi] = inputs;
+  const observedMs=Date.now(); // actual receipt observation AFTER all inputs (including OKX trade pagination)
+  const [klines, ticker, depth, funding, oi, capture] = inputs;
   if (!Array.isArray(klines) || klines.length !== 220 || !Array.isArray(oi) ||
       oi.length < 2 || !Array.isArray(depth.bids) || !depth.bids.length ||
       !Array.isArray(depth.asks) || !depth.asks.length) throw Error('Incomplete market data');
@@ -276,7 +287,7 @@ async function evaluateVenue(asset: string, symbol: string, useOkx: boolean) {
   };
   const result = score(x);
   const fingerprint = motorFingerprint(x, result.dir, result.score);
-  return { symbol, source: useOkx ? 'okx-spot-swap' : 'binance-spot-usdm', candleTime: new Date(last.t).toISOString(), fingerprint, result };
+  return { symbol, source: useOkx ? 'okx-spot-swap' : 'binance-spot-usdm', candleTime: new Date(last.t).toISOString(), fingerprint, result, receiptInput:{symbol,source:useOkx?"okx-spot-swap":"binance-spot-usdm",observedMs,marketReadStartedMs,candleRequestStartedMs:capture.candleRequestStartedMs,candleReceivedMs:capture.candleReceivedMs,confirmedTimes:capture.confirmedTimes,officialTickerPrice:price,candles} };
 }
 
 // Stagger starts while allowing long trade history scans to overlap.
@@ -315,13 +326,25 @@ const signals = results.flatMap((item, index) => {
   }];
 });
 
-const records = [...evaluations, ...signals];
+const officialBySymbol=new Map(signals.map(s=>[s.symbol,s]));
+const observationReceipts=[], sourceCandles=[];
+for(const item of results){
+  if(item.status!=='fulfilled')continue;
+  const input=item.value.receiptInput, official=officialBySymbol.get(item.value.symbol);
+  sourceCandles.push(...buildFiveMotorCandles(input));
+  if(official){
+    const birth=buildFiveMotorReceipt(input,official);
+    if(birth)observationReceipts.push(birth);else console.warn(item.value.symbol+": observation receipt provenance invalid; official signal retained");
+  }
+}
+const records = [...evaluations, ...signals, ...observationReceipts, ...sourceCandles];
 const receipt = await json(worker + '/ingest/h1', {
   method: 'POST',
   headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
   body: JSON.stringify({ source: 'ep-lab-h1-v1', observedAt, candles: [], signals: records }),
 });
 if (!receipt.ok || receipt.storedSignals !== records.length) throw Error('Unexpected TiDB acknowledgement');
-console.log(`TiDB acknowledged ${signals.length} signals and ${evaluations.length} evaluations; ${results.filter(item => item.status === 'fulfilled').length}/10 evaluated`);
+console.log(`TiDB acknowledged ${signals.length} signals and ${evaluations.length} evaluations; ${results.filter(item => item.status === 'fulfilled').length}/10 evaluated; additional ${observationReceipts.length} observation receipts and ${sourceCandles.length} source candles`);
 
 if (!results.some(item => item.status === 'fulfilled')) throw Error('No valid market evaluations, check market data sources');
+
