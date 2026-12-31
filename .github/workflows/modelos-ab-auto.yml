@@ -9,6 +9,11 @@ on:
         type: string
         required: false
         default: ''
+      ep_ignition_shadow:
+        description: "One manual observational Radar cycle; never enabled by default"
+        type: boolean
+        required: false
+        default: false
   schedule:
     - cron: '4,19,34,49 * * * *'
   push:
@@ -71,6 +76,7 @@ jobs:
         run: node --check automation/scan-modelos-ab-all-assets.mjs
       - name: Medir A, B e A seguido de B no TiDB
         env:
+          EP_IGNITION_SHADOW: ${{ github.event_name == 'workflow_dispatch' && inputs.ep_ignition_shadow == true && !inputs.ep_pilot_slot && '1' || '0' }}
           EP_PILOT_DISPATCH_SLOT: ${{ inputs.ep_pilot_slot || '' }}
           EP_SIGNAL_INGEST_TOKEN: ${{ secrets.EP_SIGNAL_INGEST_TOKEN }}
         run: node automation/scan-modelos-ab-all-assets.mjs
