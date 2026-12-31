@@ -58,3 +58,21 @@ test('exact observation boundary requires following full candle',()=>{
  assert.equal(r.data.prospectiveEntryNotBeforeM1,new Date(x.observedMs+60000).toISOString());
  assert.equal(r.data.prospectiveEntryNotBeforeM5,new Date(x.observedMs+M5).toISOString());
 });
+
+test('known source watermark stores only new closed bars in order, not six duplicates',()=>{
+ const x=mk('okx-spot-swap'),after=new Date(close-4*M5).toISOString();
+ const rows=buildFiveMotorCandles(x,after);
+ assert.deepEqual(rows.map(e=>Date.parse(e.candle_time)),[close-3*M5,close-2*M5,close-M5]);
+ assert.deepEqual(buildFiveMotorCandles(x,new Date(close-M5).toISOString()),[]);
+});
+test('stale watermark recovers already fetched history without using future/foreign candles',()=>{
+ const x=mk(),after=new Date(close-8*M5).toISOString();
+ const rows=buildFiveMotorCandles(x,after);
+ assert.equal(rows.length,7);
+ assert.ok(rows.every(e=>e.data.source===x.source&&Date.parse(e.candle_time)+M5<=x.marketReadStartedMs));
+ assert.equal(buildFiveMotorCandles(x,'invalid').length,6);
+});
+test('known watermark cannot bridge a hole in confirmed candles',()=>{
+ const x=mk('okx-spot-swap');x.confirmedTimes=x.confirmedTimes.filter(t=>t!==close-3*M5);
+ assert.deepEqual(buildFiveMotorCandles(x,new Date(close-7*M5).toISOString()),[]);
+});

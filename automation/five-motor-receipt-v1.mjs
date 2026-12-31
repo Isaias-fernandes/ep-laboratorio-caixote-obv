@@ -31,10 +31,14 @@ export function buildFiveMotorReceipt(x,official){
    entryStatus:'PENDING_SAME_SOURCE_CLOSED_CANDLE',prospectiveEntryNotBeforeM1:iso(nextM1),prospectiveEntryNotBeforeM5:iso(nextM5),noRealOrders:true
  });
 }
-/** Source-scoped archive of at most six genuinely closed contiguous M5 candles. */
-export function buildFiveMotorCandles(x){
+/** Source-scoped archive. Known watermark advances strictly in chronological order;
+ * unknown watermark retains the original six-bar bootstrap without historical claims. */
+export function buildFiveMotorCandles(x,archiveAfter=null){
  if(!metaOK(x)||!Array.isArray(x.candles)||!x.candles.length)return [];
- const selected=x.candles.filter(b=>validBar(b)&&closedAtFetch(b,x)).slice(-6);
+ const closed=x.candles.filter(b=>validBar(b)&&closedAtFetch(b,x));
+ const after=typeof archiveAfter==='string'?Date.parse(archiveAfter):NaN;
+ const usable=Number.isSafeInteger(after)&&after%M5===0&&new Date(after).toISOString()===archiveAfter&&after<=x.marketReadStartedMs;
+ const selected=usable?closed.filter(b=>b.t>after).slice(0,220):closed.slice(-6);
  if(!selected.length||selected.some((b,i)=>i>0&&b.t!==selected[i-1].t+M5))return [];
  const pattern='EP_FIVE_MOTOR_CANDLE_V1';
  return selected.map(b=>base(pattern,`ep-five-candle-v1:${x.source}:${x.symbol}:${iso(b.t)}`,x,b,'UNKNOWN',0,{

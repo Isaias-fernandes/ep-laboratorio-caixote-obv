@@ -85,7 +85,7 @@ async function main(){
   const latest=[],errors=[],timingObservations=[],shadowRecords=[],institutionalAssets=[];
   let ok=0, pilot=[];
   try{
-    const p=await json('https://ep-whale-api.isaiasf59.workers.dev/analytics/five-motors');
+    const p=await json('https://ep-whale-api.isaiasf59.workers.dev/analytics/five-motors-current');
     if(p.ok&&Array.isArray(p.pairs))pilot=p.pairs;
   }catch{console.warn('Contexto dos cinco motores indisponível')}
   if(!pilot.some(p=>motorContext(p,{symbol:p.symbol,updatedAt:new Date().toISOString()}))){
@@ -99,7 +99,7 @@ async function main(){
   for(const symbol of new Set([...CRYPTO,...pilotOnly])){
     if(symbol===pilotOnly[0]){
       try{
-        const fresh=await json('https://ep-whale-api.isaiasf59.workers.dev/analytics/five-motors');
+        const fresh=await json('https://ep-whale-api.isaiasf59.workers.dev/analytics/five-motors-current');
         if(fresh.ok&&Array.isArray(fresh.pairs))pilot=fresh.pairs;
         console.log('Avaliações do piloto',pilot.map(p=>[p.symbol,p.status,p.checked_at]));
       }catch{console.warn('Sem nova leitura do piloto')}

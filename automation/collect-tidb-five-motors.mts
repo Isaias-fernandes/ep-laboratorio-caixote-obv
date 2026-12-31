@@ -290,6 +290,19 @@ async function evaluateVenue(asset: string, symbol: string, useOkx: boolean) {
   return { symbol, source: useOkx ? 'okx-spot-swap' : 'binance-spot-usdm', candleTime: new Date(last.t).toISOString(), fingerprint, result, receiptInput:{symbol,source:useOkx?"okx-spot-swap":"binance-spot-usdm",observedMs,marketReadStartedMs,candleRequestStartedMs:capture.candleRequestStartedMs,candleReceivedMs:capture.candleReceivedMs,confirmedTimes:capture.confirmedTimes,officialTickerPrice:price,candles} };
 }
 
+// Read only source-specific archive watermarks concurrently with market collection.
+// This uses an existing private ingest credential and never delays market reads.
+const sourcePairs=assets.flatMap(a=>['okx-spot-swap','binance-spot-usdm'].map(source=>source+':'+a+'USDT'));
+const watermarkRead=(async()=>{
+  try{
+    const reply=await fetch(worker+'/ingest/five-motor-watermarks?pairs='+encodeURIComponent(sourcePairs.join(',')),{
+      headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(8000)});
+    if(!reply.ok)throw Error('HTTP '+reply.status);
+    const body=await reply.json();
+    if(body.ok!==true||!body.watermarks||!sourcePairs.every(key=>Object.hasOwn(body.watermarks,key)))throw Error('invalid response');
+    return body.watermarks as Record<string,string|null>;
+  }catch(error){console.warn('Watermarks unavailable; six-bar bootstrap only:',String((error as Error).message).slice(0,100));return {} as Record<string,string|null>;}
+})();
 // Stagger starts while allowing long trade history scans to overlap.
 const results = await Promise.allSettled(assets.map(async (asset, index) => {
   await new Promise(resolve => setTimeout(resolve, index * 650));
@@ -327,11 +340,21 @@ const signals = results.flatMap((item, index) => {
 });
 
 const officialBySymbol=new Map(signals.map(s=>[s.symbol,s]));
-const observationReceipts=[], sourceCandles=[];
+const observationReceipts=[], sourceCandles=[], catchupCandles=[];
+const watermarks=await watermarkRead;
 for(const item of results){
   if(item.status!=='fulfilled')continue;
   const input=item.value.receiptInput, official=officialBySymbol.get(item.value.symbol);
-  sourceCandles.push(...buildFiveMotorCandles(input));
+  const key=input.source+':'+input.symbol;
+  const mark=watermarks[key]??null;
+  const archive=buildFiveMotorCandles(input,mark);
+  // If source history cannot reach watermark, preserve the gap explicitly in logs.
+  if(mark&&archive.length&&Date.parse(archive[0].candle_time)>Date.parse(mark)+300000)
+    console.warn('Source archive gap remains',key,mark,archive[0].candle_time);
+  // Store the oldest new bars in the primary write so an interrupted catch-up
+  // is resumable without jumping the watermark over an unacknowledged span.
+  sourceCandles.push(...archive.slice(0,6));
+  catchupCandles.push(...archive.slice(6));
   if(official){
     const birth=buildFiveMotorReceipt(input,official);
     if(birth)observationReceipts.push(birth);else console.warn(item.value.symbol+": observation receipt provenance invalid; official signal retained");
@@ -344,7 +367,26 @@ const receipt = await json(worker + '/ingest/h1', {
   body: JSON.stringify({ source: 'ep-lab-h1-v1', observedAt, candles: [], signals: records }),
 });
 if (!receipt.ok || receipt.storedSignals !== records.length) throw Error('Unexpected TiDB acknowledgement');
-console.log(`TiDB acknowledged ${signals.length} signals and ${evaluations.length} evaluations; ${results.filter(item => item.status === 'fulfilled').length}/10 evaluated; additional ${observationReceipts.length} observation receipts and ${sourceCandles.length} source candles`);
+// Official signals have already been durably acknowledged. Catch-up is bounded
+// by the original four-minute workflow, uses no extra market requests, and
+// resumes from next cycle's watermark on error or deadline.
+const archiveStop=Date.parse(observedAt)+215000;
+let caughtUp=0;
+for(let i=0;i<catchupCandles.length&&Date.now()+8000<archiveStop;i+=100){
+  const page=catchupCandles.slice(i,i+100);
+  try{
+    const res=await fetch(worker+'/ingest/h1',{method:'POST',redirect:'error',
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+      body:JSON.stringify({source:'ep-lab-h1-v1',observedAt,candles:[],signals:page}),
+      signal:AbortSignal.timeout(Math.min(10000,archiveStop-Date.now()))});
+    if(!res.ok)throw Error('HTTP '+res.status);
+    const ack=await res.json();if(ack.ok!==true||ack.storedSignals!==page.length)throw Error('invalid acknowledgement');
+    caughtUp+=page.length;
+  }catch(e){console.warn('Source archive catch-up incomplete',caughtUp+'/'+catchupCandles.length,String((e as Error).message).slice(0,100));break;}
+}
+console.log(`TiDB acknowledged ${signals.length} signals and ${evaluations.length} evaluations; ${results.filter(item => item.status === 'fulfilled').length}/10 evaluated; additional ${observationReceipts.length} observation receipts and ${sourceCandles.length+caughtUp} source candles`);
+console.log('TiDB source archive catch-up',caughtUp+'/'+catchupCandles.length);
+
 
 if (!results.some(item => item.status === 'fulfilled')) throw Error('No valid market evaluations, check market data sources');
 
