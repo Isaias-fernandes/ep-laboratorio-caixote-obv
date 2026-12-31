@@ -12,6 +12,15 @@ function metaOK(x){
 function base(pattern,id,x,candle,direction,score,data){
  return {id,symbol:x.symbol,interval:'5m',direction,score,status:'OBSERVATION',pattern,candle_time:iso(candle.t),created_at:iso(x.observedMs),updated_at:iso(x.observedMs),data};
 }
+/** Correlate only official workflow_dispatch input with the receipt's real observation.
+ * Missing/invalid metadata never suppresses a valid observation or changes its identity.
+ */
+export function pilotDispatchProvenance({slot,runId,eventName,workflowKey='five-motors'},observedMs){
+ const t=typeof slot==='string'?Date.parse(slot):NaN;
+ if(eventName!=='workflow_dispatch'||workflowKey!=='five-motors'||!Number.isSafeInteger(t)||t%M5!==0||iso(t)!==slot||
+    !Number.isSafeInteger(observedMs)||observedMs<t||typeof runId!=='string'||!/^\d{1,20}$/.test(runId))return null;
+ return {workflowKey,dispatchSlot:slot,workflowRunId:runId,runName:`EP_PILOT_V2 five-motors ${slot}`};
+}
 /** Build only an actual observation, with explicit forming snapshot vs closed reference. */
 export function buildFiveMotorReceipt(x,official){
  const b=x.candles?.at(-1);
@@ -20,6 +29,7 @@ export function buildFiveMotorReceipt(x,official){
     official.candle_time!==iso(b.t)||official.id!==`ep-tidb-motors:${x.symbol}:${iso(b.t)}`||
     !['BUY','SELL'].includes(official.direction)||!Number.isFinite(official.score)||!Number.isFinite(x.officialTickerPrice)||x.officialTickerPrice<=0)return null;
  const pattern='EP_FIVE_MOTOR_RECEIPT_V1',confirmed=!!closedAtFetch(b,x);
+ const dispatch=x.pilotDispatch?pilotDispatchProvenance(x.pilotDispatch,x.observedMs):null;
  const nextM5=Math.floor(x.observedMs/M5)*M5+M5,nextM1=Math.floor(x.observedMs/M1)*M1+M1;
  return base(pattern,`ep-five-receipt-v1:${official.id}:${official.direction}`,x,b,official.direction,official.score,{
    receiptVersion:pattern,officialSignalId:official.id,officialStatus:official.status,officialScore:official.score,fingerprint:official.data?.fingerprint??null,observedAt:iso(x.observedMs),firstObservation:true,observationScope:'FIRST_RECEIPT_AFTER_DEPLOYMENT',
@@ -28,7 +38,7 @@ export function buildFiveMotorReceipt(x,official){
    source:x.source,priceInstrument:'SPOT',derivativeContextInstrument:x.source==='okx-spot-swap'?'USDT_SWAP':'USD_M_PERPETUAL',
    referencePrice:b.c,referenceType:confirmed?'SIGNAL_CANDLE_CLOSE_REFERENCE':'SIGNAL_CANDLE_LAST_PRICE_SNAPSHOT_REFERENCE',
    officialTickerPrice:x.officialTickerPrice,referenceCandle:candleFields(b),
-   entryStatus:'PENDING_SAME_SOURCE_CLOSED_CANDLE',prospectiveEntryNotBeforeM1:iso(nextM1),prospectiveEntryNotBeforeM5:iso(nextM5),noRealOrders:true
+   ...(dispatch?{pilotDispatch:dispatch}:{}),entryStatus:'PENDING_SAME_SOURCE_CLOSED_CANDLE',prospectiveEntryNotBeforeM1:iso(nextM1),prospectiveEntryNotBeforeM5:iso(nextM5),noRealOrders:true
  });
 }
 /** Source-scoped archive. Known watermark advances strictly in chronological order;
