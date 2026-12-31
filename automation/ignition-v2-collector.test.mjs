@@ -61,3 +61,10 @@ test('transport only allowed paths and fixed host, no redirect/retry',async()=>{
  let n=0;const fetcher=async(url,opts)=>{n++;assert.ok(url.endsWith('/ingest/ignition-v2/resume'));assert.equal(opts.redirect,'error');return new Response('{}',{status:503})};
  await assert.rejects(()=>ignitionRequest('/ingest/h1',{}, {fetcher,token:'fake'}));await assert.rejects(()=>ignitionRequest('/ingest/ignition-v2/resume',null,{fetcher,token:'fake'}));assert.equal(n,1);
 });
+
+test('bounded batches: later failure preserves only acknowledged earlier count',async()=>{
+ const f=fakeTransport();let post=0;
+ const c=createIgnitionCollector({enabled:true,clock:()=>clock0,warn:()=>{},call:async(path,body)=>{if(body&&++post===2)throw Error('second batch timeout');return f.call(path,body)}});
+ await c.start();for(let i=0;i<21;i++)c.observe(fixture(clock0,{symbol:'TEST'+i+'USDT'}));
+ assert.deepEqual(await c.flush(),{status:'PARTIAL',acknowledged:20});assert.equal(f.db.size,20);
+});
