@@ -1,4 +1,4 @@
-import {resume,persist,confirm,update,motorContext,request} from './tidb-ab.mjs';
+import {resume,persist,confirm,update,motorContext,request,snapshotPersistedEvents} from './tidb-ab.mjs';
 import {collectInstitutionalCycle,prepareH4Cache,reusableH4,H4_MS} from './institutional-shadow-integration.mjs';
 import {collectShadow} from './motor2-v2-shadow.mjs';
 import {collectTiming,timingForSide} from './timing-observer-ab.mjs';
@@ -74,6 +74,7 @@ async function okx(symbol,interval){
 }
 async function main(){
   let prev=await resume();
+  const persistedBaseline=snapshotPersistedEvents(prev.events);
   if(!prev.latest.length&&!prev.events.length){
     const old=load();
     prev={latest:old.latest||[],events:loadActive('models-ab',old.events||[],Date.now(),MAX_AGE_MS)
@@ -193,7 +194,7 @@ async function main(){
     if(btcState){btcState.institutionalGlobal=beforeGlobal;btcState.institutionalGlobalPrior=beforeGlobal;}
     console.warn('Institutional cycle failure:',String(e.message).slice(0,120));
   }
-  await persist(events,latest,undefined,timingObservations,shadowRecords,institutionalRecords);
+  await persist(events,latest,undefined,timingObservations,shadowRecords,institutionalRecords,persistedBaseline);
   console.log({analyzed:ok,failed:errors.length,events:events.length,
     institutionalRecords:institutionalRecords.length,shadowRecords:shadowRecords.length,timingObservations:timingObservations.length,timingAssets:latest.filter(x=>x.timingV1).length,
     pilotReceived:pilot.length,withMotors:latest.filter(x=>x.motorContext).length,pairs:events.filter(x=>x.model==='A_B').length});

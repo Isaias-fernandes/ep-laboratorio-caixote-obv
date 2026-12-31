@@ -2,16 +2,50 @@ import {trackExperiment} from './track-experiment.mjs';
 const base='https://ep-whale-api.isaiasf59.workers.dev';
 const day=86400000;
 const iso=t=>new Date(t).toISOString();
-export async function request(path,body){
-  const token=process.env.EP_SIGNAL_INGEST_TOKEN;
+// A retry sends the exact same stable IDs, payload and observedAt; the TiDB
+// insert/update guard is idempotent for this endpoint. Never retry a 4xx other
+// than a transient 429, and never retry unknown POST routes.
+const transient=new Set([429,502,503,504]);
+export async function request(path,body,{fetcher=fetch,wait=ms=>new Promise(r=>setTimeout(r,ms)),token=process.env.EP_SIGNAL_INGEST_TOKEN}={}){
   if(!token)throw Error('Token de ingestão ausente');
-  const r=await fetch(base+path,{redirect:'error',signal:AbortSignal.timeout(30000),
-    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-    ...(body?{method:'POST',body:JSON.stringify(body)}:{})});
-  if(!r.ok)throw Error('TiDB A/B HTTP '+r.status);
-  const result=await r.json();
-  if(result.ok!==true)throw Error('Resposta inválida');
-  return result;
+  const payload=body?JSON.stringify(body):undefined;
+  const retryable=!body||path==='/ingest/h1';
+  const delays=[1000,3000];
+  for(let attempt=0;;attempt++){
+    let r;
+    try{
+      r=await fetcher(base+path,{redirect:'error',signal:AbortSignal.timeout(30000),
+        headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+        ...(body?{method:'POST',body:payload}:{})});
+    }catch(error){
+      // A timeout may mean the batch committed. Reusing its exact content is safe.
+      if(!retryable||attempt>=delays.length||!['TimeoutError','AbortError','TypeError'].includes(error?.name))throw error;
+      console.warn('TiDB A/B transport retry',path.split('?')[0],attempt+1);
+      await wait(delays[attempt]);continue;
+    }
+    if(!r.ok){
+      if(retryable&&transient.has(r.status)&&attempt<delays.length){
+        // Honor simple Retry-After seconds, but keep recovery bounded.
+        const raw=r.headers?.get?.('retry-after'),after=raw?Number(raw):NaN;
+        if(Number.isFinite(after)&&after>15)throw Object.assign(Error('TiDB A/B HTTP '+r.status),{status:r.status});
+        console.warn('TiDB A/B retry',path.split('?')[0],r.status,attempt+1);
+        await wait(Math.max(delays[attempt],Number.isFinite(after)&&after>=0?after*1000:0));continue;
+      }
+      throw Object.assign(Error('TiDB A/B HTTP '+r.status),{status:r.status});
+    }
+    const result=await r.json();
+    if(result.ok!==true)throw Error('Resposta inválida');
+    return result;
+  }
+}
+// Capture only remotely acknowledged state before any signal is updated.
+// A fallback snapshot is intentionally not treated as already persisted.
+export function snapshotPersistedEvents(events){
+  return new Map(events.map(e=>[e.id,JSON.stringify(e)]));
+}
+export function changedEvents(events,baseline){
+  if(!baseline)return events;
+  return events.filter(e=>baseline.get(e.id)!==JSON.stringify(e));
 }
 export async function resume(call=request){
   const events=[],latest=[];
@@ -60,14 +94,17 @@ export function update(e,candles,now=Date.now()){
   }
   trackExperiment(e,candles.filter(c=>c.t+60000<=now),60000,7*day,now);
 }
-export async function persist(events,latest,call=request,timingObservations=[],shadowRecords=[],institutionalRecords=[]){
+export async function persist(events,latest,call=request,timingObservations=[],shadowRecords=[],institutionalRecords=[],baseline=null){
   const observedAt=iso(Date.now());
-  async function send(records){
-    let page=[],size=0;
+  async function send(records,stage){
+    let page=[],size=0,acknowledged=0;
     async function flush(){
       if(!page.length)return;
-      const receipt=await call('/ingest/h1',{source:'ep-lab-h1-v1',observedAt,candles:[],signals:page});
-      if(receipt.storedSignals!==page.length)throw Error('Lote A/B incompleto');
+      let receipt;
+      try{receipt=await call('/ingest/h1',{source:'ep-lab-h1-v1',observedAt,candles:[],signals:page});}
+      catch(error){throw Error('TiDB '+stage+' ('+acknowledged+'/'+records.length+' acknowledged): '+error.message,{cause:error});}
+      if(receipt.storedSignals!==page.length)throw Error('Lote A/B incompleto: '+stage);
+      acknowledged+=page.length;
       page=[];size=0;
     }
     for(const r of records){
@@ -77,22 +114,25 @@ export async function persist(events,latest,call=request,timingObservations=[],s
       page.push(r);size+=n;
     }
     await flush();
+    console.log('TiDB A/B stage',stage,acknowledged+'/'+records.length);
   }
-  await send(events.map(e=>({id:'ep-ab-v1:'+e.id,symbol:e.symbol,interval:'1m',direction:e.side,
+  const changed=changedEvents(events,baseline);
+  console.log('TiDB A/B delta',changed.length+'/'+events.length);
+  await send(changed.map(e=>({id:'ep-ab-v1:'+e.id,symbol:e.symbol,interval:'1m',direction:e.side,
     status:e.status,score:e.score,pattern:'EP_AB_'+e.model,candle_time:iso(e.entryTime),
-    created_at:iso(e.entryTime+60000),updated_at:observedAt,data:e})));
+    created_at:iso(e.entryTime+60000),updated_at:observedAt,data:e})),'events');
   // Write the transition history before advancing its checkpoint in TiDB.
-  await send(timingObservations);
+  await send(timingObservations,'timing');
   // Shadow receipts precede their independent state checkpoint.
   let shadowWriteError=null;
-  try{await send(shadowRecords);}catch(e){shadowWriteError=e;console.error('M2 shadow receipt failure:',e.message);}
+  try{await send(shadowRecords,'motor2-shadow');}catch(e){shadowWriteError=e;console.error('M2 shadow receipt failure:',e.message);}
   let institutionalWriteError=null;
-  try{await send(institutionalRecords);}catch(e){institutionalWriteError=e;console.error('Institutional receipt failure:',e.message);}
+  try{await send(institutionalRecords,'institutional');}catch(e){institutionalWriteError=e;console.error('Institutional receipt failure:',e.message);}
   // A/B continues independently; preserve the affected experimental checkpoint on failure.
   await send(latest.filter(r=>!r.stale).map(({symbol,market,A,B,ruleVersion,last,updatedAt,motorContext,timingV1,m2Shadow,m2ShadowPrior,institutionalH4,institutionalGlobal,institutionalGlobalPrior,institutionalTrack,institutionalTrackPrior})=>({
     id:'ep-ab-v1:state:'+symbol,symbol,interval:'1m',direction:'NEUTRAL',status:'STATE',score:0,
     pattern:'EP_AB_STATE',candle_time:iso(last.t),created_at:updatedAt,updated_at:observedAt,
-    data:{symbol,market,A,B,ruleVersion,updatedAt,motorContext,...(timingV1?{timingV1}:{}),...((shadowWriteError?m2ShadowPrior:m2Shadow)?{m2Shadow:shadowWriteError?m2ShadowPrior:m2Shadow}:{}),...(institutionalH4?{institutionalH4}:{}),...((institutionalWriteError?institutionalTrackPrior:institutionalTrack)?{institutionalTrack:institutionalWriteError?institutionalTrackPrior:institutionalTrack}:{}),...((institutionalWriteError?institutionalGlobalPrior:institutionalGlobal)?{institutionalGlobal:institutionalWriteError?institutionalGlobalPrior:institutionalGlobal}:{})}})));
+    data:{symbol,market,A,B,ruleVersion,updatedAt,motorContext,...(timingV1?{timingV1}:{}),...((shadowWriteError?m2ShadowPrior:m2Shadow)?{m2Shadow:shadowWriteError?m2ShadowPrior:m2Shadow}:{}),...(institutionalH4?{institutionalH4}:{}),...((institutionalWriteError?institutionalTrackPrior:institutionalTrack)?{institutionalTrack:institutionalWriteError?institutionalTrackPrior:institutionalTrack}:{}),...((institutionalWriteError?institutionalGlobalPrior:institutionalGlobal)?{institutionalGlobal:institutionalWriteError?institutionalGlobalPrior:institutionalGlobal}:{})}})),'checkpoints');
   console.log('TiDB M2 shadow receipts: '+(shadowWriteError?'PARTIAL/FAILED':shadowRecords.length+' records'));
   console.log('TiDB timing receipts: '+timingObservations.length+' observations; '+latest.filter(x=>x.timingV1&&!x.stale).length+' checkpoints');
   console.log('TiDB institutional receipts: '+(institutionalWriteError?'PARTIAL/FAILED':institutionalRecords.length+' records'));
