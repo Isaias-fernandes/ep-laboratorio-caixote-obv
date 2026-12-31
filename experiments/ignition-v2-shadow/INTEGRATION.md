@@ -14,6 +14,6 @@
 Mapear somente estado confirmado no TiDB e recibo correspondente autorizado para `{schema:'EP_IGNITION_DISPLAY_V1',mode:'SHADOW_ONLY',generatedAt,hostCadenceMinutes:15,rows:[...]}`. Cada row: symbol/source, status de última observação (WATCH/PRE_ALERT/NO_ALERT), observedAt e candleCloseAt reais, direction null exceto PRE_ALERT com recibo contemporâneo, reason e quality/coverage/features do mesmo receipt (não reaproveitar receipt anterior como contexto atual). WATCH usa somente seus campos de estado e direction null; campos não disponíveis: UNKNOWN/null, jamais zeros inventados. Não tratar cadência host como frequência M1. Acesso futuro autenticado/dados já autorizados, jamais expor token ou endpoint público novo. Sem UI ou escrita real nesta branch.
  
 ## Testes e ativação futura
-`node --test automation/ignition-v2-collector.test.mjs experiments/ignition-v2-shadow/ignition-v2-shadow.test.mjs experiments/ignition-v2/official-events.test.mjs`
+`node --test automation/ignition-v2-collector.test.mjs automation/ignition-v2-scanner.test.mjs experiments/ignition-v2-shadow/ignition-v2-shadow.test.mjs experiments/ignition-v2/official-events.test.mjs`
  
 Somente autorizar ativação quando contrato privado estiver revisado, endpoint seguro implantado em escopo aprovado, SQL real/CAS/rollback/ACK verificados sem tocar históricos oficiais e agendamento operacional validado. Não usar credenciais novas, dados fictícios em produção, ou apontar token a host não aprovado. Para desativar, remover flag do coletor e flag do Worker; nenhuma remoção de histórico necessária.
