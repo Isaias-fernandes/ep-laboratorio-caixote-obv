@@ -1,4 +1,5 @@
 name: EP Five Motors TiDB Pilot
+run-name: ${{ inputs.ep_pilot_slot && format('EP_PILOT_V2 five-motors {0}', inputs.ep_pilot_slot) || 'EP Five Motors TiDB Pilot' }}
 
 on:
   push:
@@ -8,6 +9,12 @@ on:
       - 'automation/five-motor-receipt-v1.mjs'
       - 'automation/five-motor-receipt-v1.test.mjs'
   workflow_dispatch:
+    inputs:
+      ep_pilot_slot:
+        description: "Internal EP pilot correlation slot (ISO UTC); leave empty for manual runs"
+        type: string
+        required: false
+        default: ''
   schedule:
     - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
 
@@ -40,5 +47,6 @@ jobs:
       - name: Evaluate five motors and write TiDB signals
         if: github.ref == 'refs/heads/main'
         env:
+          EP_PILOT_DISPATCH_SLOT: ${{ inputs.ep_pilot_slot || '' }}
           EP_SIGNAL_INGEST_TOKEN: ${{ secrets.EP_SIGNAL_INGEST_TOKEN }}
         run: node automation/collect-tidb-five-motors.mts
