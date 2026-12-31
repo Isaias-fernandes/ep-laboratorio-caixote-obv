@@ -290,19 +290,22 @@ async function evaluateVenue(asset: string, symbol: string, useOkx: boolean) {
   return { symbol, source: useOkx ? 'okx-spot-swap' : 'binance-spot-usdm', candleTime: new Date(last.t).toISOString(), fingerprint, result, receiptInput:{symbol,source:useOkx?"okx-spot-swap":"binance-spot-usdm",observedMs,marketReadStartedMs,candleRequestStartedMs:capture.candleRequestStartedMs,candleReceivedMs:capture.candleReceivedMs,confirmedTimes:capture.confirmedTimes,officialTickerPrice:price,candles} };
 }
 
-// Read only source-specific archive watermarks concurrently with market collection.
-// This uses an existing private ingest credential and never delays market reads.
-const sourcePairs=assets.flatMap(a=>['okx-spot-swap','binance-spot-usdm'].map(source=>source+':'+a+'USDT'));
-const watermarkRead=(async()=>{
+// Query only the actual provider chosen for each successful asset, not both
+// potential venues; bounded lookup after market collection, before primary write.
+async function readWatermarks(sourcePairs:string[]){
+  if(!sourcePairs.length)return {} as Record<string,string|null>;
   try{
     const reply=await fetch(worker+'/ingest/five-motor-watermarks?pairs='+encodeURIComponent(sourcePairs.join(',')),{
       headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(8000)});
     if(!reply.ok)throw Error('HTTP '+reply.status);
     const body=await reply.json();
-    if(body.ok!==true||!body.watermarks||!sourcePairs.every(key=>Object.hasOwn(body.watermarks,key)))throw Error('invalid response');
-    return body.watermarks as Record<string,string|null>;
+    if(body.ok!==true||!body.watermarks||typeof body.watermarks!=='object')throw Error('invalid response');
+    const result=Object.fromEntries(sourcePairs.filter(key=>Object.hasOwn(body.watermarks,key)).map(key=>[key,body.watermarks[key]]));
+    console.log('TiDB source watermarks',Object.keys(result).length+'/'+sourcePairs.length,'known; existing',Object.values(result).filter(value=>typeof value==='string').length);
+    if(Object.keys(result).length<sourcePairs.length)console.warn('Source watermark partial; bootstrap for remaining sources');
+    return result as Record<string,string|null>;
   }catch(error){console.warn('Watermarks unavailable; six-bar bootstrap only:',String((error as Error).message).slice(0,100));return {} as Record<string,string|null>;}
-})();
+}
 // Stagger starts while allowing long trade history scans to overlap.
 const results = await Promise.allSettled(assets.map(async (asset, index) => {
   await new Promise(resolve => setTimeout(resolve, index * 650));
@@ -341,7 +344,8 @@ const signals = results.flatMap((item, index) => {
 
 const officialBySymbol=new Map(signals.map(s=>[s.symbol,s]));
 const observationReceipts=[], sourceCandles=[], catchupCandles=[];
-const watermarks=await watermarkRead;
+const sourcePairs=results.flatMap(item=>item.status==='fulfilled'?[item.value.source+':'+item.value.symbol]:[]);
+const watermarks=await readWatermarks(sourcePairs);
 for(const item of results){
   if(item.status!=='fulfilled')continue;
   const input=item.value.receiptInput, official=officialBySymbol.get(item.value.symbol);
