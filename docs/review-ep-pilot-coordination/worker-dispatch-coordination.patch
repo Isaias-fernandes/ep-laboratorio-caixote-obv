@@ -1,0 +1,109 @@
+diff --git a/src/dispatch-trial-core.mjs b/src/dispatch-trial-core.mjs
+--- a/src/dispatch-trial-core.mjs
++++ b/src/dispatch-trial-core.mjs
+@@ -12,6 +12,8 @@
+ ]);
+ const ACTIVE = new Set(["queued","in_progress","waiting","requested","pending"]);
+ const iso = ms => new Date(ms).toISOString();
++// The workflow echoes this exact input as its run-name; never infer ownership from timestamp alone.
++export const pilotRunName = (workflow, slot) => `EP_PILOT_V2 ${workflow.key} ${iso(slot)}`;
+ // Accept the runtime millisecond timestamp, or an explicitly plausible epoch-seconds timestamp.
+ export function normalizeSlot(scheduledTime){
+   if(!Number.isFinite(scheduledTime))return NaN;
+@@ -52,7 +54,7 @@
+     const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),8000);
+     try {
+       const response=await fetcher(endpoint+path,{method,headers:method==="POST"?{...headers,"Content-Type":"application/json"}:headers,
+-        ...(method==="POST"?{body:JSON.stringify({ref:"main"})}:{}),redirect:"manual",signal:controller.signal});
++        ...(method==="POST"?{body:JSON.stringify({ref:"main",inputs:{ep_pilot_slot:iso(scheduledTime)}})}:{}),redirect:"manual",signal:controller.signal});
+       if(!response.ok) return {outcome:method==="POST"?"DISPATCH_REJECTED":"GITHUB_READ_FAILED",httpStatus:response.status,reason:response.status>=300&&response.status<400?"REDIRECT_REJECTED":"HTTP_ERROR"};
+       if(method==="POST") return {outcome:"DISPATCH_ACCEPTED",httpStatus:response.status};
+       return {body:await response.json()};
+@@ -71,11 +73,22 @@
+   const recentSince=scheduledTime-workflow.period*60_000;
+   if(read.body.total_count>runs.length&&(!runs.length||Math.min(...runs.map(r=>Date.parse(r.created_at)))>=recentSince)) return result("GITHUB_READ_TRUNCATED",{stage:"READ_VALIDATION"});
+   // Resolve the durable quarantine even when a recent/native run forces a skip.
+-  const matched=prior&&runs.find(r=>r.event==="workflow_dispatch"&&Date.parse(r.created_at)>=Date.parse(prior.scheduled_at)&&Date.parse(r.created_at)<=scheduledTime);
++  const priorSlot=prior?Date.parse(prior.scheduled_at):NaN;
++  const candidates=prior&&Number.isFinite(priorSlot)?runs.filter(r=>
++    r.event==="workflow_dispatch" &&
++    r.display_title===pilotRunName(workflow,priorSlot) &&
++    Date.parse(r.created_at)>=priorSlot &&
++    Date.parse(r.created_at)<=scheduledTime
++  ):[];
++  const matched=candidates.length===1?candidates[0]:null;
+   if(matched) await reconcile(prior,matched);
+   const active=runs.find(r=>ACTIVE.has(r.status));
+   if(active) return result("SKIP_ACTIVE_RUN",{getElapsedMs,existingRunId:active.id,existingStatus:active.status,existingEvent:active.event});
+-  const recent=runs.find(r=>Date.parse(r.created_at)>=recentSince);
++  // Only an exactly correlated, accepted and successfully completed previous pilot slot
++  // may be ignored in the recent-run protection; all native, manual, failed or active runs still block.
++  const ownComplete=prior?.status==="DISPATCH_ACCEPTED" && priorSlot===recentSince &&
++    matched?.status==="completed" && matched?.conclusion==="success" ? matched.id : null;
++  const recent=runs.find(r=>Date.parse(r.created_at)>=recentSince&&r.id!==ownComplete);
+   if(recent) return result("SKIP_RECENT_RUN",{getElapsedMs,existingRunId:recent.id,existingStatus:recent.status,existingEvent:recent.event,existingCreatedAt:recent.created_at,recentSince:iso(recentSince)});
+   // Earlier uncertain/accepted slot must be observable as a workflow_dispatch run.
+   // Never infer success from a native run or elapsed time alone.
+diff --git a/tests/dispatch-trial.test.mjs b/tests/dispatch-trial.test.mjs
+--- a/tests/dispatch-trial.test.mjs
++++ b/tests/dispatch-trial.test.mjs
+@@ -1,15 +1,15 @@
+ import test from "node:test";
+ import assert from "node:assert/strict";
+-import {TRIAL_CRON,TRIAL_MS,WORKFLOWS,trialEligibility,runTrialDispatch,normalizeSlot,MAX_LAG_MS} from "../src/dispatch-trial-core.mjs";
++import {TRIAL_CRON,TRIAL_MS,WORKFLOWS,trialEligibility,runTrialDispatch,normalizeSlot,MAX_LAG_MS,pilotRunName} from "../src/dispatch-trial-core.mjs";
+ const start="2026-12-30T12:00:00.000Z", slot=Date.parse("2026-12-30T12:15:00Z");
+-const run=(id,stamp,status="completed",event="schedule")=>({id,created_at:new Date(stamp).toISOString(),status,event});
++const run=(id,stamp,status="completed",event="schedule",extra={})=>({id,created_at:new Date(stamp).toISOString(),status,event,...extra});
+ function fixture({workflow=WORKFLOWS[0],now=slot+1,prior=null,runs=[],claim=true,post=204,advance=0}={}){
+   let time=now;
+   const calls=[],writes=[],reconciled=[];
+   const args={workflow,scheduledTime:slot,trialStart:start,token:"test-token",trialMode:"ACTIVE",clock:()=>time,
+     claim:async()=>claim,previous:async()=>prior,reconcile:async(p,r)=>reconciled.push([p,r]),
+     finish:async(s,m)=>writes.push([s,m]),fetcher:async(url,options)=>{
+-      calls.push({url,method:options.method,redirect:options.redirect});
++      calls.push({url,method:options.method,redirect:options.redirect,body:options.body});
+       if(options.method==="GET"){time+=advance;return Response.json({total_count:runs.length,workflow_runs:runs});}
+       if(post==="throw")throw new TypeError("network failure");
+       return new Response(null,{status:post});
+@@ -25,7 +25,7 @@
+   assert.deepEqual(counts,[288,96]);
+ });
+ test("accepted five-motor and A/B calls are scoped to exact workflows",async()=>{
+-  for(const workflow of WORKFLOWS){const f=fixture({workflow});assert.equal((await runTrialDispatch(f.args)).outcome,"DISPATCH_ACCEPTED");assert.equal(f.calls.length,2);assert.ok(f.calls[1].url.endsWith(workflow.name+"/dispatches"));assert.equal(f.calls[1].redirect,"manual");}
++  for(const workflow of WORKFLOWS){const f=fixture({workflow});assert.equal((await runTrialDispatch(f.args)).outcome,"DISPATCH_ACCEPTED");assert.equal(f.calls.length,2);assert.ok(f.calls[1].url.endsWith(workflow.name+"/dispatches"));assert.equal(f.calls[1].redirect,"manual");assert.deepEqual(JSON.parse(f.calls[1].body),{ref:"main",inputs:{ep_pilot_slot:new Date(slot).toISOString()}});}
+ });
+ test("native recent and active runs block only respective workflow",async()=>{
+   for(const [runs,status] of [[[run(1,slot-4*60_000)],"SKIP_RECENT_RUN"],[[run(2,slot-60*60_000,"queued")],"SKIP_ACTIVE_RUN"]]){
+@@ -44,7 +44,7 @@
+  const p=fixture({post:"throw"});assert.equal((await runTrialDispatch(p.args)).outcome,"DISPATCH_UNCERTAIN");assert.equal(p.calls.length,2);
+  const prior={scheduled_at:new Date(slot-10*60_000).toISOString(),status:"DISPATCH_UNCERTAIN"};
+  const q=fixture({prior,runs:[run(3,slot-9*60_000)]});assert.equal((await runTrialDispatch(q.args)).outcome,"BLOCKED_UNRECONCILED_POST");assert.equal(q.calls.length,1);
+- const r=fixture({prior,runs:[run(4,slot-9*60_000,"completed","workflow_dispatch")]});assert.equal((await runTrialDispatch(r.args)).outcome,"DISPATCH_ACCEPTED");assert.equal(r.reconciled.length,1);
++ const r=fixture({prior,runs:[run(4,slot-9*60_000,"completed","workflow_dispatch",{display_title:pilotRunName(WORKFLOWS[0],slot-10*60_000),conclusion:"success"})]});assert.equal((await runTrialDispatch(r.args)).outcome,"DISPATCH_ACCEPTED");assert.equal(r.reconciled.length,1);
+ });
+ test("invalid or failing reads never dispatch; DB failure fails closed",async()=>{
+  const f=fixture();f.args.fetcher=async()=>Response.json({wrong:"shape"});assert.equal((await runTrialDispatch(f.args)).outcome,"GITHUB_READ_INVALID");
+@@ -75,3 +75,22 @@
+ });
+ 
+ test("measurement expires after one hour even when active mode would remain eligible",async()=>{const t=Date.parse(start)+3600000;const f=fixture({now:t});f.args.scheduledTime=t;delete f.args.trialMode;assert.equal((await runTrialDispatch(f.args)).outcome,"TRIAL_EXPIRED");assert.equal(f.calls.length,0);});
++
++test("exact previous accepted pilot completed successfully permits next five-minute slot",async()=>{
++ const prior={scheduled_at:new Date(slot-300000).toISOString(),status:"DISPATCH_ACCEPTED"};
++ const own=run(101,slot-265000,"completed","workflow_dispatch",{display_title:pilotRunName(WORKFLOWS[0],slot-300000),conclusion:"success"});
++ const f=fixture({prior,runs:[own]});
++ assert.equal((await runTrialDispatch(f.args)).outcome,"DISPATCH_ACCEPTED");
++ assert.equal(f.reconciled.length,1);assert.equal(f.calls.length,2);
++ for(const [r,p,status] of [
++   [{...own,status:"in_progress"},prior,"SKIP_ACTIVE_RUN"],
++   [{...own,conclusion:"failure"},prior,"SKIP_RECENT_RUN"],
++   [{...own,display_title:"manual"},prior,"SKIP_RECENT_RUN"],
++   [own,{...prior,status:"DISPATCH_UNCERTAIN"},"SKIP_RECENT_RUN"],
++   [own,{...prior,status:"CHECKING"},"SKIP_RECENT_RUN"]
++ ]){const f=fixture({prior:p,runs:[r]});assert.equal((await runTrialDispatch(f.args)).outcome,status);assert.equal(f.calls.length,1);}
++ const native=fixture({prior,runs:[own,run(104,slot-30000)]});
++ assert.equal((await runTrialDispatch(native.args)).outcome,"SKIP_RECENT_RUN");
++ const ambiguous=fixture({prior,runs:[own,{...own,id:102}]});
++ assert.equal((await runTrialDispatch(ambiguous.args)).outcome,"SKIP_RECENT_RUN");assert.equal(ambiguous.reconciled.length,0);
++});

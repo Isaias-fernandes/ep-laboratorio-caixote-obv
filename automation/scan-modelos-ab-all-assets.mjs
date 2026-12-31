@@ -5,6 +5,7 @@ import {collectTiming,timingForSide} from './timing-observer-ab.mjs';
 import {readJson} from './json-store.mjs';
 import {recoverMinutes} from './recover-candles.mjs';
 import {contiguous} from '../lab-signal-engine.mjs';
+import {refreshPolicy} from './pilot-dispatch-context.mjs';
 const sharedCache=readJson('data/quality/state.json',{pairs:{}});
 const RULE_VERSION='models-ab-v4-coverage';
 
@@ -88,7 +89,10 @@ async function main(){
     const p=await json('https://ep-whale-api.isaiasf59.workers.dev/analytics/five-motors-current');
     if(p.ok&&Array.isArray(p.pairs))pilot=p.pairs;
   }catch{console.warn('Contexto dos cinco motores indisponível')}
-  if(!pilot.some(p=>motorContext(p,{symbol:p.symbol,updatedAt:new Date().toISOString()}))){
+  const hasUsableContext=pilot.some(p=>motorContext(p,{symbol:p.symbol,updatedAt:new Date().toISOString()}));
+  const refresh=refreshPolicy({pilotSlot:process.env.EP_PILOT_DISPATCH_SLOT,hasUsableContext});
+  if(refresh==="ABSTAIN_CONTEXT"){console.log("Pilot dispatch: no usable context yet; no duplicate five-motor collection; later read preserved");}
+  if(refresh==="NATIVE_FALLBACK"){
     // O agendamento independente pode atrasar. Atualize apenas quando não há avaliação utilizável.
     console.log('Estado do piloto',pilot.map(p=>[p.symbol,p.status,p.checked_at]));
     try{
