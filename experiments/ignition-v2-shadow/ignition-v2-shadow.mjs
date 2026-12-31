@@ -77,8 +77,17 @@ function optionalContext(ctx,now,d){
  if(!['UP','DOWN','RANGE'].includes(ctx.regime))return 'UNKNOWN';
  return ctx.regime==='RANGE'?'RANGE':(d===1?ctx.regime==='UP':ctx.regime==='DOWN')?'ALIGNED':'OPPOSED';
 }
+// Adapter for output of the independently authored official-events radar; no calendar copied here.
+// Only contemporaneous, directionless context; never a veto. No event risk means UNKNOWN, not safe.
+function eventContext(r,now){
+ const at=typeof r?.asOf==='string'?Date.parse(r.asOf):NaN;
+ if(!finite(at)||at>now||now-at>60000||r.noRealOrders!==true||r.direction!==null||!['EVENT_WINDOW','NO_KNOWN_ACTIVE_WINDOW'].includes(r.riskStatus)||!Array.isArray(r.events))return {status:'UNKNOWN',coverage:'UNVERIFIED',eventIds:[]};
+ if(r.events.some(e=>!validId(e?.id)||!finite(Date.parse(e.knownAt))||!finite(Date.parse(e.publishedAt))||Date.parse(e.knownAt)>at||Date.parse(e.publishedAt)>Date.parse(e.knownAt)||e.direction!==null))return {status:'UNKNOWN',coverage:'UNVERIFIED',eventIds:[]};
+ if((r.riskStatus==='EVENT_WINDOW')!==Boolean(r.events.length))return {status:'UNKNOWN',coverage:'UNVERIFIED',eventIds:[]};
+ return {status:r.riskStatus,asOf:iso(at),coverage:'UNVERIFIED',eventIds:r.events.map(e=>e.id)};
+}
 export function evaluateIgnition(input){
- const {symbol,source,now,m1,m5,m15,state=null,vpin=null,btc=null}=input??{};
+ const {symbol,source,now,m1,m5,m15,state=null,vpin=null,btc=null,eventRisk=null}=input??{};
  if(!validId(symbol)||!validId(source)||!Number.isSafeInteger(now)||now<0||now>8640000000000000)return fail(state,'INVALID_INPUT');
  if(state&&(state.version!==VERSION||state.symbol!==symbol||state.source!==source||!Number.isSafeInteger(state.lastProcessedCloseAt)||state.lastProcessedCloseAt%M1!==0||
    !(state.lastAlertCloseAt===null||Number.isSafeInteger(state.lastAlertCloseAt)&&state.lastAlertCloseAt%M1===0&&state.lastAlertCloseAt<=state.lastProcessedCloseAt&&typeof state.lastAlertId==='string')||typeof state.lastProcessedId!=='string'))return fail(state,'INVALID_STATE');
@@ -88,7 +97,14 @@ export function evaluateIgnition(input){
  const a=w.closed,b=a.at(-1),p=a.slice(-21,-1);
  const high=Math.max(...p.map(b=>b.h)),low=Math.min(...p.map(b=>b.l)),d=b.c>high?1:b.c<low?-1:0;
  const next={version:VERSION,symbol,source,lastProcessedCloseAt:w.end,lastProcessedId:[VERSION,symbol,source,w.end].join('|'),lastAlertCloseAt:state?.lastAlertCloseAt??null,lastAlertId:state?.lastAlertId??null};
- if(!d)return {mode:'SHADOW_ONLY',status:'NO_ALERT',reason:'NO_BREAKOUT',event:null,state:next};
+ if(!d){
+  const pre=features(a,1,high,vpin);
+  if(['BUY','SELL'].includes(pre.cusum)&&pre.compression!==null&&pre.compression<=1&&pre.volumeAcceleration!==null&&pre.volumeAcceleration>=1.2)
+   return {mode:'SHADOW_ONLY',status:'WATCH',reason:'COMPRESSED_ACCELERATION_WITH_CUSUM',event:null,state:next,
+    watch:{direction:null,observedAt:iso(now),candleCloseAt:iso(w.end),compression:pre.compression,volumeAcceleration:pre.volumeAcceleration,
+     cusumPressure:pre.cusum,noRealOrders:true,canPersistSignal:false}};
+  return {mode:'SHADOW_ONLY',status:'NO_ALERT',reason:'NO_BREAKOUT',event:null,state:next};
+ }
  const level=d===1?high:low;
  const f=features(a,d,level,vpin);
  const baseline=f.relativeVolume!==null&&f.relativeVolume>=1.5;
@@ -100,15 +116,15 @@ export function evaluateIgnition(input){
  const quality=q5.status==='ALIGNED'&&q15.status==='ALIGNED'?'BOTH_ALIGNED':
   [q5.status,q15.status].includes('OPPOSED')?'OPPOSED':
   [q5.status,q15.status].includes('UNAVAILABLE')?'INCOMPLETE':'MIXED';
- const detectedAt=iso(now),candleCloseAt=iso(w.end),btcStatus=optionalContext(btc,now,d);
- const coverage={flow:f.aggressiveFlow===null?'UNKNOWN':'AVAILABLE',vpin:f.vpinProxyRising===null?'UNKNOWN':'AVAILABLE',btc:btcStatus==='UNKNOWN'?'UNKNOWN':'AVAILABLE',m5:q5.status==='UNAVAILABLE'?'UNKNOWN':'AVAILABLE',m15:q15.status==='UNAVAILABLE'?'UNKNOWN':'AVAILABLE'};
+ const detectedAt=iso(now),candleCloseAt=iso(w.end),btcStatus=optionalContext(btc,now,d),risk=eventContext(eventRisk,now);
+ const coverage={flow:f.aggressiveFlow===null?'UNKNOWN':'AVAILABLE',vpin:f.vpinProxyRising===null?'UNKNOWN':'AVAILABLE',btc:btcStatus==='UNKNOWN'?'UNKNOWN':'AVAILABLE',m5:q5.status==='UNAVAILABLE'?'UNKNOWN':'AVAILABLE',m15:q15.status==='UNAVAILABLE'?'UNKNOWN':'AVAILABLE',events:risk.status==='UNKNOWN'?'UNKNOWN':'AVAILABLE'};
  coverage.completeness=Object.values(coverage).every(v=>v==='AVAILABLE')?'COMPLETE':'PARTIAL';
  const event={
   id:[VERSION,symbol,source,w.end,direction].join('|'),version:VERSION,mode:'SHADOW_ONLY',symbol,source,direction,
   candleOpenAt:iso(b.t),candleCloseAt,detectedAt,observedAt:detectedAt,
   simulatedEntryNotBefore:iso((Math.floor(now/M1)+1)*M1),referencePrice:b.c,
   referenceType:'CLOSED_M1_SIGNAL_REFERENCE_NOT_ENTRY',baseline,accelerated,level,
-  quality:{classification:quality,m5:q5,m15:q15,btc:btcStatus,coverage},
+  quality:{classification:quality,m5:q5,m15:q15,btc:btcStatus,eventRisk:risk,coverage},
   features:f,noRealOrders:true
  };
  return {mode:'SHADOW_ONLY',status:'PRE_ALERT',reason:baseline?'BREAKOUT_VOLUME':'BREAKOUT_ACCELERATION',event,state:{...next,lastAlertCloseAt:w.end,lastAlertId:event.id}};
@@ -141,5 +157,5 @@ export function evaluateIgnitionRow(row,previous,detectedAt,context={}){
  const compatible=s=>s===source||(['BINANCE','BINANCE_DATA'].includes(s)&&['BINANCE','BINANCE_DATA'].includes(source));
  return evaluateIgnition({symbol:row.symbol,source,now:detectedAt,m1:row.raw['1m'],
   m5:compatible(row.sources['5m'])?row.raw['5m']:null,m15:compatible(row.sources['15m'])?row.raw['15m']:null,
-  state:previous,btc:context.btc,vpin:context.vpin});
+  state:previous,btc:context.btc,vpin:context.vpin,eventRisk:context.eventRisk});
 }
