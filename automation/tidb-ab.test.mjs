@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {confirm,update,persist,resume,motorContext} from './tidb-ab.mjs';
+import {confirm,update,persist,resume,motorContext,request,snapshotPersistedEvents,changedEvents} from './tidb-ab.mjs';
 const event=(model,t,side='BUY')=>({symbol:'BTCUSDT',model,side,entryTime:t,entry:100,score:80,status:'OPEN',ruleVersion:'v',id:model+t});
 test('confirmação única no B mais recente após A compatível',()=>{
   const a=[event('A',0),event('A',60000),event('B',120000)];
@@ -65,4 +65,39 @@ test('institutional receipt failure retains only affected global checkpoint and 
  assert.equal(pages[0][0].pattern,'EP_AB_A');
  assert.equal(pages.at(-1)[0].data.m2Shadow.version,'m2-new');
  assert.equal(pages.at(-1)[0].data.institutionalGlobal.portfolio.old,true);
+});
+test('delta persists newly born, updated and closed records, omitting exact acknowledged rows',async()=>{
+  const unchanged=event('A',0),updated=event('A',1),closed=event('B',2);
+  const events=[unchanged,updated,closed], old=snapshotPersistedEvents(events);
+  updated.audit={last:60000};closed.status='CLOSED';
+  events.push(event('B',3));
+  assert.deepEqual(changedEvents(events,old).map(x=>x.id),[updated.id,closed.id,events[3].id]);
+  const pages=[];
+  await persist(events,[],async(_,b)=>{pages.push(...b.signals);return{storedSignals:b.signals.length}},[],[],[],old);
+  assert.equal(pages.length,3);assert.ok(pages.some(x=>x.status==='CLOSED'));
+  assert.deepEqual(changedEvents(events,new Map()),events);
+});
+test('retry reuses exact serialized write; transient 503 recovers with bounded delay',async()=>{
+ const sent=[],waits=[];
+ const response=await request('/ingest/h1',{signals:[{id:'x'}],observedAt:'fixed'},{
+   token:'fake',wait:async ms=>waits.push(ms),
+   fetcher:async(_,o)=>{sent.push(o.body);return sent.length===1?{ok:false,status:503,headers:new Headers() }:{ok:true,json:async()=>({ok:true,storedSignals:1})}}
+ });
+ assert.equal(response.storedSignals,1);assert.deepEqual(waits,[1000]);
+ assert.equal(sent.length,2);assert.equal(sent[0],sent[1]);
+});
+test('403 and unknown POST not retried; repeated 503 limited',async()=>{
+ for(const [status,path,attempts] of [[403,'/ingest/h1',1],[503,'/unknown',1],[503,'/ingest/h1',3]]){
+   let calls=0;
+   await assert.rejects(request(path,{signals:[]},{token:'fake',wait:async()=>{},fetcher:async()=>{calls++;return{ok:false,status,headers:new Headers()}}}),/HTTP/);
+   assert.equal(calls,attempts);
+ }
+});
+test('failed event batch reports stage progress and never advances checkpoint',async()=>{
+ const latest=[{symbol:'BTCUSDT',market:'CRIPTO',last:{t:0},updatedAt:'2026-12-27T00:01:00Z'}];
+ let calls=0;
+ await assert.rejects(persist(Array.from({length:101},(_,i)=>event('A',i)),latest,async(_,b)=>{
+   calls++;if(calls===2)throw Error('503');return{storedSignals:b.signals.length};
+ }),/events \(100\/101 acknowledged\)/);
+ assert.equal(calls,2);
 });
