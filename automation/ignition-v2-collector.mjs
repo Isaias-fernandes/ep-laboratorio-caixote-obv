@@ -57,7 +57,7 @@ export function createIgnitionCollector({enabled=process.env.EP_IGNITION_SHADOW=
     const state={...result.state,observationAt:iso(detectedAt),coverage:{mode:'LATEST_CLOSED_M1_ONLY',
        missedM1SincePrior:prior?Math.max(0,(result.state.lastProcessedCloseAt-prior.lastProcessedCloseAt)/60000-1):null,
        sourceProvider:row.sources['1m'],acquiredAt:row.updatedAt},
-       lastObservationStatus:result.status,watch:result.status==='WATCH'?result.watch:null};
+       lastObservationStatus:result.status,lastObservationReason:result.reason??null,watch:result.status==='WATCH'?result.watch:null};
     // WATCH is a state-only observation, never a signal or receipt history.
     const event=result.event?toTiDBObservation(result.event):null;
     if(event){event.data.sourceProvider=row.sources['1m'];event.data.acquiredAt=row.updatedAt;}
@@ -83,7 +83,7 @@ export function createIgnitionCollector({enabled=process.env.EP_IGNITION_SHADOW=
     for(const ack of r.acks){
      const expected=pending.get(ack?.stateKey);
      if(!expected||!batch.includes(expected)||received.has(ack.stateKey)||ack.lastProcessedId!==expected.state.lastProcessedId||
-      ack.receiptId!==(expected.event?.id??null)||
+      ack.receiptId!==(expected.event?.id??null)||(!expected.event&&ack.firstObservedAt!==null)||
       (expected.event&&(!Number.isFinite(Date.parse(ack.firstObservedAt))||Date.parse(ack.firstObservedAt)>Date.parse(expected.event.created_at))))throw Error('Invalid ignition ACK identity');
      received.set(ack.stateKey,ack);
     }
