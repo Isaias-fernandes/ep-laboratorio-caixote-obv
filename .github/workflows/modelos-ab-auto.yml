@@ -1,7 +1,14 @@
 name: Modelos A-B - Coleta Automatica
+run-name: ${{ inputs.ep_pilot_slot && format('EP_PILOT_V2 ab {0}', inputs.ep_pilot_slot) || 'Modelos A-B - Coleta Automatica' }}
 
 on:
   workflow_dispatch:
+    inputs:
+      ep_pilot_slot:
+        description: "Internal EP pilot correlation slot (ISO UTC); leave empty for manual runs"
+        type: string
+        required: false
+        default: ''
   schedule:
     - cron: '4,19,34,49 * * * *'
   push:
@@ -64,5 +71,6 @@ jobs:
         run: node --check automation/scan-modelos-ab-all-assets.mjs
       - name: Medir A, B e A seguido de B no TiDB
         env:
+          EP_PILOT_DISPATCH_SLOT: ${{ inputs.ep_pilot_slot || '' }}
           EP_SIGNAL_INGEST_TOKEN: ${{ secrets.EP_SIGNAL_INGEST_TOKEN }}
         run: node automation/scan-modelos-ab-all-assets.mjs

@@ -5,6 +5,7 @@ import {collectTiming,timingForSide} from './timing-observer-ab.mjs';
 import {readJson} from './json-store.mjs';
 import {recoverMinutes} from './recover-candles.mjs';
 import {contiguous} from '../lab-signal-engine.mjs';
+import {refreshPolicy} from './pilot-dispatch-context.mjs';
 const sharedCache=readJson('data/quality/state.json',{pairs:{}});
 const RULE_VERSION='models-ab-v4-coverage';
 
@@ -83,12 +84,21 @@ async function main(){
   }
   const events=prev.events,prevMap=new Map(prev.latest.map(x=>[x.symbol,x]));
   const latest=[],errors=[],timingObservations=[],shadowRecords=[],institutionalAssets=[];
+  // Radar shadow is opt-in and isolated; no import, read, write or additional market call when off.
+  let ignition=null;
+  if(process.env.EP_IGNITION_SHADOW==='1')try{
+    const {createIgnitionCollector}=await import('./ignition-v2-collector.mjs');
+    ignition=createIgnitionCollector();await ignition.start();
+  }catch{console.warn('Ignition shadow disabled for scan; A/B unaffected');ignition=null;}
   let ok=0, pilot=[];
   try{
     const p=await json('https://ep-whale-api.isaiasf59.workers.dev/analytics/five-motors-current');
     if(p.ok&&Array.isArray(p.pairs))pilot=p.pairs;
   }catch{console.warn('Contexto dos cinco motores indisponível')}
-  if(!pilot.some(p=>motorContext(p,{symbol:p.symbol,updatedAt:new Date().toISOString()}))){
+  const hasUsableContext=pilot.some(p=>motorContext(p,{symbol:p.symbol,updatedAt:new Date().toISOString()}));
+  const refresh=refreshPolicy({pilotSlot:process.env.EP_PILOT_DISPATCH_SLOT,hasUsableContext});
+  if(refresh==="ABSTAIN_CONTEXT"){console.log("Pilot dispatch: no usable context yet; no duplicate five-motor collection; later read preserved");}
+  if(refresh==="NATIVE_FALLBACK"){
     // O agendamento independente pode atrasar. Atualize apenas quando não há avaliação utilizável.
     console.log('Estado do piloto',pilot.map(p=>[p.symbol,p.status,p.checked_at]));
     try{
@@ -106,6 +116,8 @@ async function main(){
     }
     try{
       const row=await analyzeAsset('CRIPTO',symbol,okxSymbols.has(symbol)?okx:crypto);
+      // Per-asset detection before later H4/flow work; no mutation of raw or A/B state.
+      try{ignition?.observe(row);}catch{console.warn('Ignition shadow observation skipped');}
       const context=motorContext(pilot.find(p=>p.symbol===symbol),row);
       const open=events.filter(e=>e.symbol===symbol&&e.status==='OPEN');
       const checkpoint=open.length?Math.min(...open.map(e=>e.audit?.last??e.entryTime)):null;
@@ -195,6 +207,9 @@ async function main(){
     console.warn('Institutional cycle failure:',String(e.message).slice(0,120));
   }
   await persist(events,latest,undefined,timingObservations,shadowRecords,institutionalRecords,persistedBaseline);
+  // A/B commits first, experimental receipts/independent state are never sent through its writer.
+  try{if(ignition)console.log('Ignition shadow:',JSON.stringify(await ignition.flush()));}
+  catch{console.warn('Ignition shadow commit unconfirmed; A/B already persisted');}
   console.log({analyzed:ok,failed:errors.length,events:events.length,
     institutionalRecords:institutionalRecords.length,shadowRecords:shadowRecords.length,timingObservations:timingObservations.length,timingAssets:latest.filter(x=>x.timingV1).length,
     pilotReceived:pilot.length,withMotors:latest.filter(x=>x.motorContext).length,pairs:events.filter(x=>x.model==='A_B').length});
