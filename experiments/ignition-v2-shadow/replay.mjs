@@ -24,7 +24,7 @@ const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const median=a=>{a.sort((a,b)=>a-b);return a.length?(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2:null};
 for(const [year,s,data] of raw){
  const a=data.map(([t,o,h,l,c,v,q,tq])=>({t,o,h,l,c,v,q,tq})),b5=agg(a,5),b15=agg(a,15);
- let state=null,altState=null,lastBaseline=-Infinity,baselineCandidates=0,missedRaw=0,baseline=[],radar=[],baselineRoute=0,extraRoute=0;
+ let state=null,altState=null,lastBaseline=-Infinity,baselineCandidates=0,missedRaw=0,baseline=[],radar=[],baselineRoute=0,extraRoute=0,watches=0;
  for(let i=60;i<a.length-61;i++){
   const b=a[i],now=b.t+ms+1000,prior=a.slice(i-20,i),meanV=avg(prior.map(x=>x.v));
   let side=b.c>Math.max(...prior.map(x=>x.h))?1:b.c<Math.min(...prior.map(x=>x.l))?-1:0;
@@ -34,9 +34,9 @@ for(const [year,s,data] of raw){
   const r=evaluateIgnition(x),alt=evaluateIgnition({...x,state:altState,m5:null,m15:null,btc:{regime:side===1?'DOWN':'UP',availableAt:now},vpin:{delta:-1,availableAt:b.t+ms}});
   assert.equal(r.status,alt.status);assert.equal(r.event?.id,alt.event?.id);
   if(cand&&!r.event&&r.reason!=='COOLDOWN')missedRaw++;
-  state=r.state;altState=alt.state;
+  state=r.state;altState=alt.state;if(r.status==='WATCH')watches++;
   if(r.event){radar.push([i,r.event.direction==='BUY'?1:-1]);r.event.baseline?baselineRoute++:extraRoute++;}
  }
  function summarize(events){let o=[];for(const [i,d] of events){const e=a[i+2].o,w=a.slice(i+2,i+62);o.push([100*d*((d===1?Math.max(...w.map(x=>x.h)):Math.min(...w.map(x=>x.l)))/e-1),-100*d*((d===1?Math.min(...w.map(x=>x.l)):Math.max(...w.map(x=>x.h)))/e-1),100*d*(w.at(-1).c/e-1)-.2]);}return {n:o.length,MFE:median(o.map(x=>x[0])),MAE:median(o.map(x=>x[1])),meanNet:avg(o.map(x=>x[2]))}}
- console.log(JSON.stringify({year,s,minutes:a.length,baselineCandidates,missedRaw,baselineRoute,extraRoute,baseline:summarize(baseline),radar:summarize(radar),qualityNoVeto:true}));
+ console.log(JSON.stringify({year,s,minutes:a.length,baselineCandidates,missedRaw,baselineRoute,extraRoute,watches,baseline:summarize(baseline),radar:summarize(radar),qualityNoVeto:true}));
 }
