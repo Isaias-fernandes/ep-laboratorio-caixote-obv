@@ -61,3 +61,23 @@ test('integration row accepts existing raw format, mismatched provider becomes u
 test('state and input rows are not mutated by repeated evaluation',()=>{
  const x=fixture(),before=structuredClone(x);evalRadar(x);assert.deepEqual(x,before);
 });
+
+test('official event window is directionless optional context with freshness and provenance, no veto',()=>{
+ const x=fixture(),asOf=new Date(now-10).toISOString(),base=evalRadar(x);
+ const eventRisk={asOf,riskStatus:'EVENT_WINDOW',direction:null,noRealOrders:true,coverage:{completeness:'UNVERIFIED'},events:[{id:'fomc-test',knownAt:asOf,publishedAt:asOf,direction:null}]};
+ const r=evalRadar({...x,eventRisk});assert.equal(r.event.id,base.event.id);assert.equal(r.event.quality.eventRisk.status,'EVENT_WINDOW');assert.deepEqual(r.event.quality.eventRisk.eventIds,['fomc-test']);
+ assert.equal(evalRadar({...x,eventRisk:{...eventRisk,asOf:new Date(now-61000).toISOString()}}).event.quality.eventRisk.status,'UNKNOWN');
+ assert.equal(evalRadar({...x,eventRisk:{...eventRisk,events:[{...eventRisk.events[0],knownAt:new Date(now+1).toISOString()}]}}).event.quality.eventRisk.status,'UNKNOWN');
+ assert.equal(evalRadar({...x,eventRisk:{...eventRisk,riskStatus:'NO_KNOWN_ACTIVE_WINDOW',events:[]}}).event.quality.eventRisk.coverage,'UNVERIFIED');
+});
+
+test('pre-breakout WATCH emits no signal/receipt, direction or cooldown',()=>{
+ const x=fixture();const a=x.m1;
+ // Prior wick keeps current close inside the causal 20-bar bounds.
+ a.at(-5).h=a.at(-1).c+1;
+ a.at(-3).v=a.at(-2).v=160;
+ // Prehistory has higher variability than recent compressed closes.
+ for(let i=50;i<115;i++){const b=a[i],delta=i%2?.04:-.04;b.o+=delta;b.c+=delta;b.h+=delta;b.l+=delta;}
+ const r=evalRadar(x);assert.equal(r.status,'WATCH');assert.equal(r.event,null);assert.equal(r.watch.direction,null);assert.equal(r.watch.canPersistSignal,false);assert.equal(r.state.lastAlertCloseAt,null);assert.throws(()=>toTiDBObservation(r.watch),/INVALID/);
+ const later=evalRadar({...fixture(1,now+minute),state:r.state});assert.equal(later.status,'PRE_ALERT');
+});
