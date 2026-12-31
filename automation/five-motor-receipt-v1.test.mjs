@@ -76,3 +76,16 @@ test('known watermark cannot bridge a hole in confirmed candles',()=>{
  const x=mk('okx-spot-swap');x.confirmedTimes=x.confirmedTimes.filter(t=>t!==close-3*M5);
  assert.deepEqual(buildFiveMotorCandles(x,new Date(close-7*M5).toISOString()),[]);
 });
+
+test('pilot dispatch provenance attaches only to valid workflow receipt, no identity or price change',()=>{
+ const x=mk(),sig=official(x),native=buildFiveMotorReceipt(x,sig),input={slot:new Date(close).toISOString(),runId:'12345',eventName:'workflow_dispatch'};
+ const row=buildFiveMotorReceipt({...x,pilotDispatch:input},sig);
+ assert.deepEqual(row.data.pilotDispatch,{workflowKey:'five-motors',dispatchSlot:input.slot,workflowRunId:'12345',runName:'EP_PILOT_V2 five-motors '+input.slot});
+ const copy=structuredClone(row);delete copy.data.pilotDispatch;
+ assert.deepEqual(copy,native);
+ for(const invalid of [{...input,eventName:'schedule'},{...input,runId:'abc'},{...input,slot:new Date(close+M5).toISOString()},{...input,slot:'bad'}]){
+  assert.deepEqual(buildFiveMotorReceipt({...x,pilotDispatch:invalid},sig),native);
+ }
+ const retry=buildFiveMotorReceipt({...x,observedMs:x.observedMs+1000,pilotDispatch:{...input,runId:'67890'}},sig);
+ assert.equal(row.id,retry.id);
+});
