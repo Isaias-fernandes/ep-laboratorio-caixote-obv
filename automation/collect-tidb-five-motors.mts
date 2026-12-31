@@ -360,7 +360,7 @@ for(const item of results){
   sourceCandles.push(...archive.slice(0,6));
   catchupCandles.push(...archive.slice(6));
   if(official){
-    const birth=buildFiveMotorReceipt(input,official);
+    const birth=buildFiveMotorReceipt({...input,pilotDispatch:{slot:process.env.EP_PILOT_DISPATCH_SLOT,runId:process.env.GITHUB_RUN_ID,eventName:process.env.GITHUB_EVENT_NAME}},official);
     if(birth)observationReceipts.push(birth);else console.warn(item.value.symbol+": observation receipt provenance invalid; official signal retained");
   }
 }
