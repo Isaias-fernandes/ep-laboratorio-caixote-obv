@@ -90,6 +90,11 @@ async function main(){
     const {createIgnitionCollector}=await import('./ignition-v2-collector.mjs');
     ignition=createIgnitionCollector();await ignition.start();
   }catch{console.warn('Ignition shadow disabled for scan; A/B unaffected');ignition=null;}
+  let m1Followup=null;
+  if(process.env.EP_FIVE_FOLLOWUP_M1_CAPTURE==='1')try{
+    const {createM1Followup}=await import('./five-followup-m1-capture.mjs');
+    m1Followup=createM1Followup();console.log('M1 follow-up plan:',JSON.stringify(await m1Followup.start()));
+  }catch{console.warn('M1 follow-up unavailable; A/B unaffected');m1Followup=null;}
   let ok=0, pilot=[];
   try{
     const p=await json('https://ep-whale-api.isaiasf59.workers.dev/analytics/five-motors-current');
@@ -118,6 +123,7 @@ async function main(){
       const row=await analyzeAsset('CRIPTO',symbol,okxSymbols.has(symbol)?okx:crypto);
       // Per-asset detection before later H4/flow work; no mutation of raw or A/B state.
       try{ignition?.observe(row);}catch{console.warn('Ignition shadow observation skipped');}
+      try{m1Followup?.observe(row);}catch{console.warn('M1 follow-up observation skipped');}
       const context=motorContext(pilot.find(p=>p.symbol===symbol),row);
       const open=events.filter(e=>e.symbol===symbol&&e.status==='OPEN');
       const checkpoint=open.length?Math.min(...open.map(e=>e.audit?.last??e.entryTime)):null;
@@ -210,6 +216,7 @@ async function main(){
   // A/B commits first, experimental receipts/independent state are never sent through its writer.
   try{if(ignition)console.log('Ignition shadow:',JSON.stringify(await ignition.flush()));}
   catch{console.warn('Ignition shadow commit unconfirmed; A/B already persisted');}
+  try{if(m1Followup)console.log('M1 follow-up TiDB:',JSON.stringify(await m1Followup.flush()));}catch{console.warn('M1 follow-up unconfirmed; A/B already persisted');}
   console.log({analyzed:ok,failed:errors.length,events:events.length,
     institutionalRecords:institutionalRecords.length,shadowRecords:shadowRecords.length,timingObservations:timingObservations.length,timingAssets:latest.filter(x=>x.timingV1).length,
     pilotReceived:pilot.length,withMotors:latest.filter(x=>x.motorContext).length,pairs:events.filter(x=>x.model==='A_B').length});
