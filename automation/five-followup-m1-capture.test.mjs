@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {groupFor,selectM1,createM1Followup} from './five-followup-m1-capture.mjs';
+const base=Date.parse('2027-01-01T00:00:00.000Z'),t=n=>new Date(base+n*60000).toISOString();
+const row={symbol:'WLFIUSDT',updatedAt:t(3),sources:{'1m':'BINANCE_DATA'},m1:[{t:base+60000,o:100,h:102,l:100,c:101,v:20},{t:base+3*60000,o:101,h:102,l:100,c:101,v:10}]};
+const minutes=[{symbol:row.symbol,source:'binance-spot-usdm',openAt:t(1),receiptId:'r1'},{symbol:row.symbol,source:'binance-spot-usdm',openAt:t(3),receiptId:'r1'},{symbol:row.symbol,source:'okx-spot-swap',openAt:t(1),receiptId:'r2'}];
+test('bounded rotating groups cover ten unique assets',()=>assert.equal(new Set([0,15,30].flatMap(n=>groupFor(base+n*60000))).size,10));
+test('reuses only closed requested bars of same spot source',()=>{const x=selectM1(row,minutes);assert.equal(x.length,1);assert.equal(x[0].openAt,t(1));assert.equal(x[0].closeAt,t(2));assert.equal(x[0].receiptId,'r1')});
+test('disabled sends nothing',async()=>{const f=createM1Followup({enabled:false,token:'mock',fetcher:()=>{throw Error('network')}});assert.equal((await f.start()).status,'OFF');assert.equal((await f.flush()).status,'OFF')});
+test('partial archive is explicit and only uses private TiDB routes',async()=>{const calls=[];const f=createM1Followup({enabled:true,token:'mock',clock:()=>base+3*60000,fetcher:async(url,req)=>{calls.push([url,JSON.parse(req.body)]);return {ok:true,json:async()=>url.endsWith('plan')?{ok:true,storage:'TiDB',requested:3,minutes}:{ok:true,storage:'TiDB',acknowledged:1,inserted:1}}}});await f.start();f.observe(row);const x=await f.flush();assert.equal(x.status,'PARTIAL');assert.equal(x.acknowledged,1);assert.equal(x.unavailable,2);assert.equal(calls.length,2);assert.ok(calls.every(c=>c[0].includes('/ingest/five-followup/')));});
