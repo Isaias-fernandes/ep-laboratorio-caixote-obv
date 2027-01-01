@@ -9,6 +9,11 @@ on:
         type: string
         required: false
         default: ''
+      ep_followup_m1:
+        description: "Manual opt-in: reuse closed M1 candles for first-hour signal audits"
+        type: boolean
+        required: false
+        default: false
       ep_ignition_shadow:
         description: "One manual observational Radar cycle; continuous operation requires repository opt-in"
         type: boolean
@@ -77,6 +82,7 @@ jobs:
       - name: Medir A, B e A seguido de B no TiDB
         env:
           EP_IGNITION_SHADOW: ${{ (github.event_name == 'workflow_dispatch' && inputs.ep_ignition_shadow == true && !inputs.ep_pilot_slot || vars.EP_IGNITION_CONTINUOUS == '1' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && inputs.ep_pilot_slot)) && '1' || '0' }}
+          EP_FIVE_FOLLOWUP_M1_CAPTURE: ${{ (github.event_name == 'workflow_dispatch' && inputs.ep_followup_m1 == true && !inputs.ep_pilot_slot || vars.EP_FIVE_FOLLOWUP_M1_CONTINUOUS == '1' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && inputs.ep_pilot_slot)) && '1' || '0' }}
           EP_PILOT_DISPATCH_SLOT: ${{ inputs.ep_pilot_slot || '' }}
           EP_SIGNAL_INGEST_TOKEN: ${{ secrets.EP_SIGNAL_INGEST_TOKEN }}
         run: node automation/scan-modelos-ab-all-assets.mjs
