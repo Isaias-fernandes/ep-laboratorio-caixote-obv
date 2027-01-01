@@ -10,6 +10,11 @@ on:
       - 'automation/five-motor-receipt-v1.test.mjs'
   workflow_dispatch:
     inputs:
+      ep_followup:
+        description: "Manual opt-in: independent TiDB follow-up after official ACK"
+        type: boolean
+        required: false
+        default: false
       ep_pilot_slot:
         description: "Internal EP pilot correlation slot (ISO UTC); leave empty for manual runs"
         type: string
@@ -37,16 +42,19 @@ jobs:
             automation/collect-tidb-five-motors.mts
             automation/five-motor-receipt-v1.mjs
             automation/five-motor-receipt-v1.test.mjs
+            automation/five-followup-observations.mjs
+            automation/five-followup-observations.test.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
       - name: Validate observation receipt provenance
-        run: node --test automation/five-motor-receipt-v1.test.mjs
+        run: node --test automation/five-motor-receipt-v1.test.mjs automation/five-followup-observations.test.mjs
       - name: Evaluate five motors and write TiDB signals
         if: github.ref == 'refs/heads/main'
         env:
+          EP_FOLLOWUP_ENABLED: ${{ inputs.ep_followup && '1' || '0' }}
           EP_PILOT_DISPATCH_SLOT: ${{ inputs.ep_pilot_slot || '' }}
           EP_SIGNAL_INGEST_TOKEN: ${{ secrets.EP_SIGNAL_INGEST_TOKEN }}
         run: node automation/collect-tidb-five-motors.mts

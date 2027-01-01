@@ -1,5 +1,6 @@
 // Official EP server motor formulas, copied without threshold changes.
 import {buildFiveMotorReceipt,buildFiveMotorCandles} from "./five-motor-receipt-v1.mjs";
+import {sendFollowupObservations} from "./five-followup-observations.mjs";
 
 const avg = (a:number[]) => a.length ? a.reduce((s,x)=>s+x,0)/a.length : 0;
 const clamp = (n:number,a:number,b:number) => Math.max(a,Math.min(b,n));
@@ -394,3 +395,7 @@ console.log('TiDB source archive catch-up',caughtUp+'/'+catchupCandles.length);
 
 if (!results.some(item => item.status === 'fulfilled')) throw Error('No valid market evaluations, check market data sources');
 
+
+// Isolated manual follow-up after the official acknowledgement; default OFF.
+const followup=await sendFollowupObservations({results,enabled:process.env.EP_FOLLOWUP_ENABLED,eventName:process.env.GITHUB_EVENT_NAME,pilotSlot:process.env.EP_PILOT_DISPATCH_SLOT,token,worker,deadline:Date.parse(observedAt)+235000});
+console.log('EP five-motor follow-up',JSON.stringify(followup));
