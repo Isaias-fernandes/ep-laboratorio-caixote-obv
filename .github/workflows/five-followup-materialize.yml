@@ -1,0 +1,53 @@
+name: EP Five Motor Follow-up - Manual TiDB audit
+on:
+  workflow_dispatch:
+    inputs:
+      symbol:
+        description: Existing pilot symbol (e.g. WLFIUSDT)
+        required: true
+        type: string
+      since:
+        description: UTC start ISO with milliseconds, max 30 minute range
+        required: true
+        type: string
+      until:
+        description: UTC exclusive end ISO with milliseconds
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ep-five-followup-materialize
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Materialize and verify TiDB windows, no market requests
+        env:
+          EP_SIGNAL_INGEST_TOKEN: ${{ secrets.EP_SIGNAL_INGEST_TOKEN }}
+          AUDIT_SYMBOL: ${{ inputs.symbol }}
+          AUDIT_SINCE: ${{ inputs.since }}
+          AUDIT_UNTIL: ${{ inputs.until }}
+        run: |
+          node --input-type=module <<'JS'
+          const symbol=process.env.AUDIT_SYMBOL,since=process.env.AUDIT_SINCE,until=process.env.AUDIT_UNTIL;
+          const token=process.env.EP_SIGNAL_INGEST_TOKEN;
+          if(!token)throw Error('missing token');
+          const payload={symbol,since,until};
+          async function audit(){
+            const r=await fetch('https://ep-whale-api.isaiasf59.workers.dev/ingest/five-followup/materialize',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(30000)});
+            if(!r.ok)throw Error('HTTP '+r.status);
+            const x=await r.json();
+            if(x.ok!==true||x.storage!=='TiDB')throw Error('invalid acknowledgement');
+            return x;
+          }
+          const first=await audit();console.log('materialize',JSON.stringify(first));
+          const replay=await audit();console.log('replay',JSON.stringify(replay));
+          if(replay.existing<first.newlyInserted+first.existing)throw Error('stored result acknowledgement inconsistent');
+          JS
