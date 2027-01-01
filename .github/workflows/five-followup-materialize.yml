@@ -2,6 +2,12 @@ name: EP Five Motor Follow-up - Manual TiDB audit
 on:
   workflow_dispatch:
     inputs:
+      resolution:
+        description: Candle resolution (1 for first-hour M1; 5 for all windows)
+        type: choice
+        required: true
+        default: '5'
+        options: ['1','5']
       symbol:
         description: Existing pilot symbol (e.g. WLFIUSDT)
         required: true
@@ -31,6 +37,7 @@ jobs:
       - name: Materialize and verify TiDB windows, no market requests
         env:
           EP_SIGNAL_INGEST_TOKEN: ${{ secrets.EP_SIGNAL_INGEST_TOKEN }}
+          AUDIT_RESOLUTION: ${{ inputs.resolution }}
           AUDIT_SYMBOL: ${{ inputs.symbol }}
           AUDIT_SINCE: ${{ inputs.since }}
           AUDIT_UNTIL: ${{ inputs.until }}
@@ -39,7 +46,7 @@ jobs:
           const symbol=process.env.AUDIT_SYMBOL,since=process.env.AUDIT_SINCE,until=process.env.AUDIT_UNTIL;
           const token=process.env.EP_SIGNAL_INGEST_TOKEN;
           if(!token)throw Error('missing token');
-          const payload={symbol,since,until};
+          const payload={symbol,since,until,resolutionMinutes:Number(process.env.AUDIT_RESOLUTION)};
           async function audit(){
             const r=await fetch('https://ep-whale-api.isaiasf59.workers.dev/ingest/five-followup/materialize',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(30000)});
             if(!r.ok)throw Error('HTTP '+r.status);
