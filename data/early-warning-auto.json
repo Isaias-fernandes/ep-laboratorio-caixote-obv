@@ -1,478 +1,30 @@
 {
-  "generatedAt": "2027-01-01T23:40:19.564Z",
+  "generatedAt": "2027-01-02T06:14:59.268Z",
   "version": "early-warning-patterns-v1",
   "preLegVersion": "pre-leg-score-v1",
   "timeframe": "H1",
   "minimumEarlyScore": 65,
   "signals": [
     {
-      "name": "Rectangle Accumulation",
-      "family": "BILATERAL",
-      "direction": "BUY",
-      "stage": "ACUMULAÇÃO / PRÉ-ROMPIMENTO",
-      "score": 80,
-      "level": 40.84,
-      "distanceToBreakoutPct": 3.945,
-      "volumeRatio": 1.72,
-      "obvSlope": 1213.3479825174832,
-      "obvConfirm": true,
-      "compression": false,
-      "boxRangePct": 3.44,
-      "boxPosition": -0.14,
-      "market": "CRIPTO",
-      "symbol": "LTCUSDT",
-      "timeframe": "H1",
-      "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "confluence": 1,
-      "priority": 100,
-      "historical": {
-        "breakout24": 46.4,
-        "avgLead": 8.29,
-        "hit10": 15.9,
-        "hit20": 7.8
-      },
-      "preLeg": {
-        "version": "pre-leg-score-v1",
-        "score": 43,
-        "phase": "OBSERVAÇÃO",
-        "price": 39.29,
-        "resistance": 40.84,
-        "support": 39.48,
-        "distanceToBreakoutPct": 3.945,
-        "compressionRatio": 1.817,
-        "volumeAcceleration": 1.466,
-        "obvLead": false,
-        "obvSlope": 1213.3479825174832,
-        "attacks": 2,
-        "higherLows": 3,
-        "rsi": 44.85,
-        "move6Pct": -2.72,
-        "penalty": 0,
-        "parts": {
-          "compression": 0,
-          "obv": 12,
-          "attacks": 8,
-          "volume": 15,
-          "structure": 8,
-          "proximity": 0
-        }
-      },
-      "futures": {
-        "available": false,
-        "oi": null,
-        "oiChangePct": null,
-        "fundingPct": null,
-        "takerBuySellRatio": null,
-        "takerImbalance": null,
-        "source": "binance-usdm"
-      },
-      "futuresValidation": {
-        "score": null,
-        "phase": "DADOS INDISPONÍVEIS",
-        "parts": {
-          "oi": null,
-          "taker": null,
-          "funding": null,
-          "technical": 43
-        }
-      }
-    },
-    {
-      "name": "Three Rising Valleys",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "PRÉ-ROMPIMENTO",
-      "score": 80,
-      "level": 0.0738,
-      "distanceToBreakoutPct": 5.429,
-      "volumeRatio": 4.106,
-      "obvSlope": 101267.78566433542,
-      "obvConfirm": true,
-      "compression": false,
-      "structure": {
-        "rise1Pct": 0.99,
-        "rise2Pct": 0.28
-      },
-      "market": "CRIPTO",
-      "symbol": "FETUSDT",
-      "timeframe": "H1",
-      "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "confluence": 1,
-      "priority": 100,
-      "historical": {
-        "breakout24": 63.7,
-        "avgLead": 6.69,
-        "hit10": 24.3,
-        "hit20": 12.2
-      },
-      "preLeg": {
-        "version": "pre-leg-score-v1",
-        "score": 43,
-        "phase": "OBSERVAÇÃO",
-        "price": 0.07,
-        "resistance": 0.0742,
-        "support": 0.0705,
-        "distanceToBreakoutPct": 6,
-        "compressionRatio": 2.044,
-        "volumeAcceleration": 2.711,
-        "obvLead": true,
-        "obvSlope": 101267.78566433542,
-        "attacks": 1,
-        "higherLows": 3,
-        "rsi": 39.33,
-        "move6Pct": -3.71,
-        "penalty": 0,
-        "parts": {
-          "compression": 0,
-          "obv": 20,
-          "attacks": 0,
-          "volume": 15,
-          "structure": 8,
-          "proximity": 0
-        }
-      },
-      "futures": {
-        "available": false,
-        "oi": null,
-        "oiChangePct": null,
-        "fundingPct": null,
-        "takerBuySellRatio": null,
-        "takerImbalance": null,
-        "source": "binance-usdm"
-      },
-      "futuresValidation": {
-        "score": null,
-        "phase": "DADOS INDISPONÍVEIS",
-        "parts": {
-          "oi": null,
-          "taker": null,
-          "funding": null,
-          "technical": 43
-        }
-      }
-    },
-    {
-      "name": "Three Rising Valleys",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "PRÉ-ROMPIMENTO",
-      "score": 70,
-      "level": 4.953,
-      "distanceToBreakoutPct": 6.242,
-      "volumeRatio": 1.956,
-      "obvSlope": -48693.92940559443,
-      "obvConfirm": false,
-      "compression": false,
-      "structure": {
-        "rise1Pct": 0.48,
-        "rise2Pct": 0.63
-      },
-      "market": "CRIPTO",
-      "symbol": "UNIUSDT",
-      "timeframe": "H1",
-      "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "confluence": 2,
-      "priority": 100,
-      "historical": {
-        "breakout24": 63.7,
-        "avgLead": 6.69,
-        "hit10": 24.3,
-        "hit20": 12.2
-      },
-      "preLeg": {
-        "version": "pre-leg-score-v1",
-        "score": 29,
-        "phase": "OBSERVAÇÃO",
-        "price": 4.662,
-        "resistance": 4.953,
-        "support": 4.643,
-        "distanceToBreakoutPct": 6.242,
-        "compressionRatio": 1.828,
-        "volumeAcceleration": 1.681,
-        "obvLead": false,
-        "obvSlope": -48693.92940559443,
-        "attacks": 3,
-        "higherLows": 0,
-        "rsi": 33.63,
-        "move6Pct": -4.7,
-        "penalty": 0,
-        "parts": {
-          "compression": 0,
-          "obv": 0,
-          "attacks": 14,
-          "volume": 15,
-          "structure": 0,
-          "proximity": 0
-        }
-      },
-      "futures": {
-        "available": false,
-        "oi": null,
-        "oiChangePct": null,
-        "fundingPct": null,
-        "takerBuySellRatio": null,
-        "takerImbalance": null,
-        "source": "binance-usdm"
-      },
-      "futuresValidation": {
-        "score": null,
-        "phase": "DADOS INDISPONÍVEIS",
-        "parts": {
-          "oi": null,
-          "taker": null,
-          "funding": null,
-          "technical": 29
-        }
-      }
-    },
-    {
-      "name": "Three Rising Valleys",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "PRÉ-ROMPIMENTO",
-      "score": 74,
-      "level": 5.709,
-      "distanceToBreakoutPct": 5.061,
-      "volumeRatio": 2.149,
-      "obvSlope": -8478.472972027963,
-      "obvConfirm": false,
-      "compression": false,
-      "structure": {
-        "rise1Pct": 2.49,
-        "rise2Pct": 0.62
-      },
-      "market": "CRIPTO",
-      "symbol": "AVAXUSDT",
-      "timeframe": "H1",
-      "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "confluence": 1,
-      "priority": 95,
-      "historical": {
-        "breakout24": 63.7,
-        "avgLead": 6.69,
-        "hit10": 24.3,
-        "hit20": 12.2
-      },
-      "preLeg": {
-        "version": "pre-leg-score-v1",
-        "score": 29,
-        "phase": "OBSERVAÇÃO",
-        "price": 5.434,
-        "resistance": 5.709,
-        "support": 5.47,
-        "distanceToBreakoutPct": 5.061,
-        "compressionRatio": 2.601,
-        "volumeAcceleration": 1.777,
-        "obvLead": false,
-        "obvSlope": -8478.472972027963,
-        "attacks": 3,
-        "higherLows": 2,
-        "rsi": 35.86,
-        "move6Pct": -3.96,
-        "penalty": 0,
-        "parts": {
-          "compression": 0,
-          "obv": 0,
-          "attacks": 14,
-          "volume": 15,
-          "structure": 0,
-          "proximity": 0
-        }
-      },
-      "futures": {
-        "available": false,
-        "oi": null,
-        "oiChangePct": null,
-        "fundingPct": null,
-        "takerBuySellRatio": null,
-        "takerImbalance": null,
-        "source": "binance-usdm"
-      },
-      "futuresValidation": {
-        "score": null,
-        "phase": "DADOS INDISPONÍVEIS",
-        "parts": {
-          "oi": null,
-          "taker": null,
-          "funding": null,
-          "technical": 29
-        }
-      }
-    },
-    {
-      "name": "Three Rising Valleys",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "PRÉ-ROMPIMENTO",
-      "score": 74,
-      "level": 0.0975,
-      "distanceToBreakoutPct": 7.735,
-      "volumeRatio": 2.566,
-      "obvSlope": -1544815.6716783221,
-      "obvConfirm": false,
-      "compression": false,
-      "structure": {
-        "rise1Pct": 0.64,
-        "rise2Pct": 0.75
-      },
-      "market": "CRIPTO",
-      "symbol": "ARBUSDT",
-      "timeframe": "H1",
-      "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "confluence": 1,
-      "priority": 95,
-      "historical": {
-        "breakout24": 63.7,
-        "avgLead": 6.69,
-        "hit10": 24.3,
-        "hit20": 12.2
-      },
-      "preLeg": {
-        "version": "pre-leg-score-v1",
-        "score": 33,
-        "phase": "OBSERVAÇÃO",
-        "price": 0.0905,
-        "resistance": 0.0975,
-        "support": 0.0903,
-        "distanceToBreakoutPct": 7.735,
-        "compressionRatio": 2.223,
-        "volumeAcceleration": 2.423,
-        "obvLead": false,
-        "obvSlope": -1544815.6716783221,
-        "attacks": 4,
-        "higherLows": 1,
-        "rsi": 34.23,
-        "move6Pct": -5.53,
-        "penalty": 0,
-        "parts": {
-          "compression": 0,
-          "obv": 0,
-          "attacks": 18,
-          "volume": 15,
-          "structure": 0,
-          "proximity": 0
-        }
-      },
-      "futures": {
-        "available": false,
-        "oi": null,
-        "oiChangePct": null,
-        "fundingPct": null,
-        "takerBuySellRatio": null,
-        "takerImbalance": null,
-        "source": "binance-usdm"
-      },
-      "futuresValidation": {
-        "score": null,
-        "phase": "DADOS INDISPONÍVEIS",
-        "parts": {
-          "oi": null,
-          "taker": null,
-          "funding": null,
-          "technical": 33
-        }
-      }
-    },
-    {
-      "name": "Three Rising Valleys",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "PRÉ-ROMPIMENTO",
-      "score": 74,
-      "level": 0.1222,
-      "distanceToBreakoutPct": 8.333,
-      "volumeRatio": 2.825,
-      "obvSlope": -93268.68737762241,
-      "obvConfirm": false,
-      "compression": false,
-      "structure": {
-        "rise1Pct": 0.87,
-        "rise2Pct": 2.75
-      },
-      "market": "CRIPTO",
-      "symbol": "WIFUSDT",
-      "timeframe": "H1",
-      "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "confluence": 1,
-      "priority": 95,
-      "historical": {
-        "breakout24": 63.7,
-        "avgLead": 6.69,
-        "hit10": 24.3,
-        "hit20": 12.2
-      },
-      "preLeg": {
-        "version": "pre-leg-score-v1",
-        "score": 23,
-        "phase": "OBSERVAÇÃO",
-        "price": 0.1128,
-        "resistance": 0.1222,
-        "support": 0.1142,
-        "distanceToBreakoutPct": 8.333,
-        "compressionRatio": 2.573,
-        "volumeAcceleration": 1.86,
-        "obvLead": false,
-        "obvSlope": -93268.68737762241,
-        "attacks": 2,
-        "higherLows": 1,
-        "rsi": 34.65,
-        "move6Pct": -6,
-        "penalty": 0,
-        "parts": {
-          "compression": 0,
-          "obv": 0,
-          "attacks": 8,
-          "volume": 15,
-          "structure": 0,
-          "proximity": 0
-        }
-      },
-      "futures": {
-        "available": false,
-        "oi": null,
-        "oiChangePct": null,
-        "fundingPct": null,
-        "takerBuySellRatio": null,
-        "takerImbalance": null,
-        "source": "binance-usdm"
-      },
-      "futuresValidation": {
-        "score": null,
-        "phase": "DADOS INDISPONÍVEIS",
-        "parts": {
-          "oi": null,
-          "taker": null,
-          "funding": null,
-          "technical": 23
-        }
-      }
-    },
-    {
       "name": "Double Bottom",
       "family": "REVERSAO",
       "direction": "BUY",
       "stage": "FUNDO DUPLO PRÉ-NECKLINE",
-      "score": 68,
-      "level": 4.953,
-      "distanceToBreakoutPct": 6.242,
-      "volumeRatio": 1.956,
-      "obvSlope": -48693.92940559443,
+      "score": 73,
+      "level": 3556.86,
+      "distanceToBreakoutPct": 0.627,
+      "volumeRatio": 1.623,
+      "obvSlope": -56.488088111888125,
       "obvConfirm": false,
       "compression": false,
-      "bottomGapPct": 0.62,
+      "bottomGapPct": 0.83,
       "market": "CRIPTO",
-      "symbol": "UNIUSDT",
+      "symbol": "PAXGUSDT",
       "timeframe": "H1",
       "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
+      "createdAt": "2027-01-02T05:00:00.000Z",
       "confluence": 2,
-      "priority": 94,
+      "priority": 100,
       "historical": {
         "breakout24": 49.7,
         "avgLead": 7.97,
@@ -481,28 +33,28 @@
       },
       "preLeg": {
         "version": "pre-leg-score-v1",
-        "score": 29,
+        "score": 44,
         "phase": "OBSERVAÇÃO",
-        "price": 4.662,
-        "resistance": 4.953,
-        "support": 4.643,
-        "distanceToBreakoutPct": 6.242,
-        "compressionRatio": 1.828,
-        "volumeAcceleration": 1.681,
+        "price": 3534.7,
+        "resistance": 3556.86,
+        "support": 3524.09,
+        "distanceToBreakoutPct": 0.627,
+        "compressionRatio": 6.006,
+        "volumeAcceleration": 1.862,
         "obvLead": false,
-        "obvSlope": -48693.92940559443,
-        "attacks": 3,
-        "higherLows": 0,
-        "rsi": 33.63,
-        "move6Pct": -4.7,
+        "obvSlope": -56.488088111888125,
+        "attacks": 8,
+        "higherLows": 2,
+        "rsi": 14.62,
+        "move6Pct": -0.47,
         "penalty": 0,
         "parts": {
           "compression": 0,
           "obv": 0,
-          "attacks": 14,
+          "attacks": 18,
           "volume": 15,
           "structure": 0,
-          "proximity": 0
+          "proximity": 11
         }
       },
       "futures": {
@@ -521,7 +73,7 @@
           "oi": null,
           "taker": null,
           "funding": null,
-          "technical": 29
+          "technical": 44
         }
       }
     },
@@ -530,22 +82,22 @@
       "family": "BILATERAL",
       "direction": "BUY",
       "stage": "ACUMULAÇÃO / PRÉ-ROMPIMENTO",
-      "score": 72,
-      "level": 3557.1,
-      "distanceToBreakoutPct": 0.21,
-      "volumeRatio": 3.543,
-      "obvSlope": -7.0298695804195805,
+      "score": 69,
+      "level": 3556.86,
+      "distanceToBreakoutPct": 0.627,
+      "volumeRatio": 1.623,
+      "obvSlope": -56.488088111888125,
       "obvConfirm": false,
       "compression": false,
-      "boxRangePct": 0.21,
-      "boxPosition": -0.004,
+      "boxRangePct": 0.93,
+      "boxPosition": 0.324,
       "market": "CRIPTO",
       "symbol": "PAXGUSDT",
       "timeframe": "H1",
       "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "confluence": 1,
-      "priority": 93,
+      "createdAt": "2027-01-02T05:00:00.000Z",
+      "confluence": 2,
+      "priority": 100,
       "historical": {
         "breakout24": 46.4,
         "avgLead": 8.29,
@@ -554,20 +106,20 @@
       },
       "preLeg": {
         "version": "pre-leg-score-v1",
-        "score": 48,
+        "score": 44,
         "phase": "OBSERVAÇÃO",
-        "price": 3549.66,
-        "resistance": 3557.1,
-        "support": 3549.69,
-        "distanceToBreakoutPct": 0.21,
-        "compressionRatio": 3.968,
-        "volumeAcceleration": 1.508,
+        "price": 3534.7,
+        "resistance": 3556.86,
+        "support": 3524.09,
+        "distanceToBreakoutPct": 0.627,
+        "compressionRatio": 6.006,
+        "volumeAcceleration": 1.862,
         "obvLead": false,
-        "obvSlope": -7.0298695804195805,
-        "attacks": 12,
+        "obvSlope": -56.488088111888125,
+        "attacks": 8,
         "higherLows": 2,
-        "rsi": 23.09,
-        "move6Pct": -0.17,
+        "rsi": 14.62,
+        "move6Pct": -0.47,
         "penalty": 0,
         "parts": {
           "compression": 0,
@@ -575,7 +127,7 @@
           "attacks": 18,
           "volume": 15,
           "structure": 0,
-          "proximity": 15
+          "proximity": 11
         }
       },
       "futures": {
@@ -594,382 +146,7 @@
           "oi": null,
           "taker": null,
           "funding": null,
-          "technical": 48
-        }
-      }
-    },
-    {
-      "name": "Three Rising Valleys",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "PRÉ-ROMPIMENTO",
-      "score": 71,
-      "level": 0.1312,
-      "distanceToBreakoutPct": 6.667,
-      "volumeRatio": 1.246,
-      "obvSlope": -3793320.3979020985,
-      "obvConfirm": false,
-      "compression": false,
-      "structure": {
-        "rise1Pct": 1.46,
-        "rise2Pct": 2.24
-      },
-      "market": "CRIPTO",
-      "symbol": "ADAUSDT",
-      "timeframe": "H1",
-      "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "confluence": 1,
-      "priority": 92,
-      "historical": {
-        "breakout24": 63.7,
-        "avgLead": 6.69,
-        "hit10": 24.3,
-        "hit20": 12.2
-      },
-      "preLeg": {
-        "version": "pre-leg-score-v1",
-        "score": 24,
-        "phase": "OBSERVAÇÃO",
-        "price": 0.123,
-        "resistance": 0.1312,
-        "support": 0.123,
-        "distanceToBreakoutPct": 6.667,
-        "compressionRatio": 1.714,
-        "volumeAcceleration": 1.177,
-        "obvLead": false,
-        "obvSlope": -3793320.3979020985,
-        "attacks": 3,
-        "higherLows": 0,
-        "rsi": 41.26,
-        "move6Pct": -4.73,
-        "penalty": 0,
-        "parts": {
-          "compression": 0,
-          "obv": 0,
-          "attacks": 14,
-          "volume": 10,
-          "structure": 0,
-          "proximity": 0
-        }
-      },
-      "futures": {
-        "available": false,
-        "oi": null,
-        "oiChangePct": null,
-        "fundingPct": null,
-        "takerBuySellRatio": null,
-        "takerImbalance": null,
-        "source": "binance-usdm"
-      },
-      "futuresValidation": {
-        "score": null,
-        "phase": "DADOS INDISPONÍVEIS",
-        "parts": {
-          "oi": null,
-          "taker": null,
-          "funding": null,
-          "technical": 24
-        }
-      }
-    },
-    {
-      "name": "Three Rising Valleys",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "PRÉ-ROMPIMENTO",
-      "score": 71,
-      "level": 0.3353,
-      "distanceToBreakoutPct": 8.022,
-      "volumeRatio": 1.42,
-      "obvSlope": -327029.3169230769,
-      "obvConfirm": false,
-      "compression": false,
-      "structure": {
-        "rise1Pct": 1.41,
-        "rise2Pct": 0.59
-      },
-      "market": "CRIPTO",
-      "symbol": "APTUSDT",
-      "timeframe": "H1",
-      "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "confluence": 1,
-      "priority": 92,
-      "historical": {
-        "breakout24": 63.7,
-        "avgLead": 6.69,
-        "hit10": 24.3,
-        "hit20": 12.2
-      },
-      "preLeg": {
-        "version": "pre-leg-score-v1",
-        "score": 29,
-        "phase": "OBSERVAÇÃO",
-        "price": 0.3104,
-        "resistance": 0.3353,
-        "support": 0.3095,
-        "distanceToBreakoutPct": 8.022,
-        "compressionRatio": 2.158,
-        "volumeAcceleration": 1.63,
-        "obvLead": false,
-        "obvSlope": -327029.3169230769,
-        "attacks": 3,
-        "higherLows": 1,
-        "rsi": 30.62,
-        "move6Pct": -5.51,
-        "penalty": 0,
-        "parts": {
-          "compression": 0,
-          "obv": 0,
-          "attacks": 14,
-          "volume": 15,
-          "structure": 0,
-          "proximity": 0
-        }
-      },
-      "futures": {
-        "available": false,
-        "oi": null,
-        "oiChangePct": null,
-        "fundingPct": null,
-        "takerBuySellRatio": null,
-        "takerImbalance": null,
-        "source": "binance-usdm"
-      },
-      "futuresValidation": {
-        "score": null,
-        "phase": "DADOS INDISPONÍVEIS",
-        "parts": {
-          "oi": null,
-          "taker": null,
-          "funding": null,
-          "technical": 29
-        }
-      }
-    },
-    {
-      "name": "Three Rising Valleys",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "PRÉ-ROMPIMENTO",
-      "score": 71,
-      "level": 10.58,
-      "distanceToBreakoutPct": 4.96,
-      "volumeRatio": 1.241,
-      "obvSlope": -788.6059125874126,
-      "obvConfirm": false,
-      "compression": false,
-      "structure": {
-        "rise1Pct": 0.9,
-        "rise2Pct": 2.76
-      },
-      "market": "CRIPTO",
-      "symbol": "COMPUSDT",
-      "timeframe": "H1",
-      "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "confluence": 1,
-      "priority": 92,
-      "historical": {
-        "breakout24": 63.7,
-        "avgLead": 6.69,
-        "hit10": 24.3,
-        "hit20": 12.2
-      },
-      "preLeg": {
-        "version": "pre-leg-score-v1",
-        "score": 29,
-        "phase": "OBSERVAÇÃO",
-        "price": 10.08,
-        "resistance": 10.59,
-        "support": 10.04,
-        "distanceToBreakoutPct": 5.06,
-        "compressionRatio": 2.658,
-        "volumeAcceleration": 1.818,
-        "obvLead": false,
-        "obvSlope": -788.6059125874126,
-        "attacks": 3,
-        "higherLows": 2,
-        "rsi": 46.39,
-        "move6Pct": -3.72,
-        "penalty": 0,
-        "parts": {
-          "compression": 0,
-          "obv": 0,
-          "attacks": 14,
-          "volume": 15,
-          "structure": 0,
-          "proximity": 0
-        }
-      },
-      "futures": {
-        "available": false,
-        "oi": null,
-        "oiChangePct": null,
-        "fundingPct": null,
-        "takerBuySellRatio": null,
-        "takerImbalance": null,
-        "source": "binance-usdm"
-      },
-      "futuresValidation": {
-        "score": null,
-        "phase": "DADOS INDISPONÍVEIS",
-        "parts": {
-          "oi": null,
-          "taker": null,
-          "funding": null,
-          "technical": 29
-        }
-      }
-    },
-    {
-      "name": "Three Rising Valleys",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "PRÉ-ROMPIMENTO",
-      "score": 70,
-      "level": 0.03082,
-      "distanceToBreakoutPct": 6.496,
-      "volumeRatio": 2.125,
-      "obvSlope": -576361.1195804195,
-      "obvConfirm": false,
-      "compression": false,
-      "structure": {
-        "rise1Pct": 0.37,
-        "rise2Pct": 0.37
-      },
-      "market": "CRIPTO",
-      "symbol": "SEIUSDT",
-      "timeframe": "H1",
-      "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "confluence": 1,
-      "priority": 91,
-      "historical": {
-        "breakout24": 63.7,
-        "avgLead": 6.69,
-        "hit10": 24.3,
-        "hit20": 12.2
-      },
-      "preLeg": {
-        "version": "pre-leg-score-v1",
-        "score": 29,
-        "phase": "OBSERVAÇÃO",
-        "price": 0.02894,
-        "resistance": 0.03082,
-        "support": 0.02903,
-        "distanceToBreakoutPct": 6.496,
-        "compressionRatio": 1.823,
-        "volumeAcceleration": 1.864,
-        "obvLead": false,
-        "obvSlope": -576361.1195804195,
-        "attacks": 3,
-        "higherLows": 0,
-        "rsi": 32.41,
-        "move6Pct": -4.39,
-        "penalty": 0,
-        "parts": {
-          "compression": 0,
-          "obv": 0,
-          "attacks": 14,
-          "volume": 15,
-          "structure": 0,
-          "proximity": 0
-        }
-      },
-      "futures": {
-        "available": false,
-        "oi": null,
-        "oiChangePct": null,
-        "fundingPct": null,
-        "takerBuySellRatio": null,
-        "takerImbalance": null,
-        "source": "binance-usdm"
-      },
-      "futuresValidation": {
-        "score": null,
-        "phase": "DADOS INDISPONÍVEIS",
-        "parts": {
-          "oi": null,
-          "taker": null,
-          "funding": null,
-          "technical": 29
-        }
-      }
-    },
-    {
-      "name": "Three Rising Valleys",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "PRÉ-ROMPIMENTO",
-      "score": 70,
-      "level": 0.1127,
-      "distanceToBreakoutPct": 6.021,
-      "volumeRatio": 2.615,
-      "obvSlope": -374059.54545454547,
-      "obvConfirm": false,
-      "compression": false,
-      "structure": {
-        "rise1Pct": 0.09,
-        "rise2Pct": 0.09
-      },
-      "market": "CRIPTO",
-      "symbol": "ALGOUSDT",
-      "timeframe": "H1",
-      "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "confluence": 1,
-      "priority": 91,
-      "historical": {
-        "breakout24": 63.7,
-        "avgLead": 6.69,
-        "hit10": 24.3,
-        "hit20": 12.2
-      },
-      "preLeg": {
-        "version": "pre-leg-score-v1",
-        "score": 23,
-        "phase": "OBSERVAÇÃO",
-        "price": 0.1063,
-        "resistance": 0.1137,
-        "support": 0.1083,
-        "distanceToBreakoutPct": 6.961,
-        "compressionRatio": 2.199,
-        "volumeAcceleration": 1.519,
-        "obvLead": false,
-        "obvSlope": -374059.54545454547,
-        "attacks": 2,
-        "higherLows": 1,
-        "rsi": 37.42,
-        "move6Pct": -5.6,
-        "penalty": 0,
-        "parts": {
-          "compression": 0,
-          "obv": 0,
-          "attacks": 8,
-          "volume": 15,
-          "structure": 0,
-          "proximity": 0
-        }
-      },
-      "futures": {
-        "available": false,
-        "oi": null,
-        "oiChangePct": null,
-        "fundingPct": null,
-        "takerBuySellRatio": null,
-        "takerImbalance": null,
-        "source": "binance-usdm"
-      },
-      "futuresValidation": {
-        "score": null,
-        "phase": "DADOS INDISPONÍVEIS",
-        "parts": {
-          "oi": null,
-          "taker": null,
-          "funding": null,
-          "technical": 23
+          "technical": 44
         }
       }
     },
@@ -978,22 +155,22 @@
       "family": "REVERSAO",
       "direction": "BUY",
       "stage": "CUNHA EM FORMAÇÃO",
-      "score": 69,
-      "level": 0.198,
-      "distanceToBreakoutPct": 5.375,
-      "volumeRatio": 1.419,
-      "obvSlope": -32891.46328671331,
+      "score": 68,
+      "level": 0.2871,
+      "distanceToBreakoutPct": 1.772,
+      "volumeRatio": 1.937,
+      "obvSlope": -2417084.6870629373,
       "obvConfirm": false,
-      "compression": true,
-      "hiSlope": -0.00032961816305469464,
-      "loSlope": -0.00029277605779153807,
+      "compression": false,
+      "hiSlope": -0.00023446852425180686,
+      "loSlope": -0.00019556243550051668,
       "market": "CRIPTO",
-      "symbol": "XTZUSDT",
+      "symbol": "TRXUSDT",
       "timeframe": "H1",
       "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
+      "createdAt": "2027-01-02T05:00:00.000Z",
       "confluence": 1,
-      "priority": 91,
+      "priority": 85,
       "historical": {
         "breakout24": 56.2,
         "avgLead": 8.03,
@@ -1004,18 +181,18 @@
         "version": "pre-leg-score-v1",
         "score": 0,
         "phase": "OBSERVAÇÃO",
-        "price": 0.1879,
-        "resistance": 0.2008,
-        "support": 0.1888,
-        "distanceToBreakoutPct": 6.865,
-        "compressionRatio": 1.054,
-        "volumeAcceleration": 0.836,
+        "price": 0.2821,
+        "resistance": 0.2887,
+        "support": 0.2829,
+        "distanceToBreakoutPct": 2.34,
+        "compressionRatio": 1.091,
+        "volumeAcceleration": 0.792,
         "obvLead": false,
-        "obvSlope": -32891.46328671331,
+        "obvSlope": -2417084.6870629373,
         "attacks": 0,
-        "higherLows": 1,
-        "rsi": 18.29,
-        "move6Pct": -4.23,
+        "higherLows": 0,
+        "rsi": 10.94,
+        "move6Pct": -1.09,
         "penalty": 0,
         "parts": {
           "compression": 0,
@@ -1047,55 +224,53 @@
       }
     },
     {
-      "name": "Three Rising Valleys",
+      "name": "Falling Wedge",
       "family": "REVERSAO",
       "direction": "BUY",
-      "stage": "PRÉ-ROMPIMENTO",
-      "score": 68,
-      "level": 0.2693,
-      "distanceToBreakoutPct": 10.869,
-      "volumeRatio": 1.025,
-      "obvSlope": -409518.28325174825,
+      "stage": "CUNHA EM FORMAÇÃO",
+      "score": 66,
+      "level": 0.1781,
+      "distanceToBreakoutPct": 7.939,
+      "volumeRatio": 1.655,
+      "obvSlope": -255619.6216783217,
       "obvConfirm": false,
       "compression": false,
-      "structure": {
-        "rise1Pct": 2.39,
-        "rise2Pct": 1.54
-      },
+      "hiSlope": -0.0011263157894736836,
+      "loSlope": -0.0011179566563467493,
       "market": "CRIPTO",
-      "symbol": "TIAUSDT",
+      "symbol": "STXUSDT",
       "timeframe": "H1",
       "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
+      "createdAt": "2027-01-02T05:00:00.000Z",
       "confluence": 1,
-      "priority": 89,
+      "priority": 83,
       "historical": {
-        "breakout24": 63.7,
-        "avgLead": 6.69,
-        "hit10": 24.3,
-        "hit20": 12.2
+        "breakout24": 56.2,
+        "avgLead": 8.03,
+        "hit10": 15.7,
+        "hit20": 7.5
       },
       "preLeg": {
         "version": "pre-leg-score-v1",
-        "score": 8,
+        "score": 14,
         "phase": "OBSERVAÇÃO",
-        "price": 0.2429,
-        "resistance": 0.2693,
-        "support": 0.2437,
-        "distanceToBreakoutPct": 10.869,
-        "compressionRatio": 1.204,
-        "volumeAcceleration": 0.901,
+        "price": 0.165,
+        "resistance": 0.1856,
+        "support": 0.1662,
+        "distanceToBreakoutPct": 12.485,
+        "compressionRatio": 0.8,
+        "volumeAcceleration": 0.737,
         "obvLead": false,
-        "obvSlope": -409518.28325174825,
-        "attacks": 2,
-        "higherLows": 1,
-        "rsi": 37.86,
-        "move6Pct": -5.52,
+        "obvSlope": -255619.6216783217,
+        "attacks": 0,
+        "higherLows": 2,
+        "rsi": 12.21,
+        "move6Pct": -4.07,
         "penalty": 0,
         "parts": {
-          "compression": 0,
+          "compression": 14,
           "obv": 0,
-          "attacks": 8,
+          "attacks": 0,
           "volume": 0,
           "structure": 0,
           "proximity": 0
@@ -1117,212 +292,12 @@
           "oi": null,
           "taker": null,
           "funding": null,
-          "technical": 8
-        }
-      }
-    },
-    {
-      "name": "Three Rising Valleys",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "PRÉ-ROMPIMENTO",
-      "score": 67,
-      "level": 0.05611,
-      "distanceToBreakoutPct": 5.629,
-      "volumeRatio": 1.229,
-      "obvSlope": -88043.11975524476,
-      "obvConfirm": false,
-      "compression": false,
-      "structure": {
-        "rise1Pct": 0.4,
-        "rise2Pct": 0.13
-      },
-      "market": "CRIPTO",
-      "symbol": "DYDXUSDT",
-      "timeframe": "H1",
-      "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "confluence": 1,
-      "priority": 88,
-      "historical": {
-        "breakout24": 63.7,
-        "avgLead": 6.69,
-        "hit10": 24.3,
-        "hit20": 12.2
-      },
-      "preLeg": {
-        "version": "pre-leg-score-v1",
-        "score": 4,
-        "phase": "OBSERVAÇÃO",
-        "price": 0.05312,
-        "resistance": 0.0564,
-        "support": 0.05323,
-        "distanceToBreakoutPct": 6.175,
-        "compressionRatio": 1.593,
-        "volumeAcceleration": 1.107,
-        "obvLead": false,
-        "obvSlope": -88043.11975524476,
-        "attacks": 0,
-        "higherLows": 0,
-        "rsi": 25.25,
-        "move6Pct": -3.94,
-        "penalty": 0,
-        "parts": {
-          "compression": 0,
-          "obv": 0,
-          "attacks": 0,
-          "volume": 4,
-          "structure": 0,
-          "proximity": 0
-        }
-      },
-      "futures": {
-        "available": false,
-        "oi": null,
-        "oiChangePct": null,
-        "fundingPct": null,
-        "takerBuySellRatio": null,
-        "takerImbalance": null,
-        "source": "binance-usdm"
-      },
-      "futuresValidation": {
-        "score": null,
-        "phase": "DADOS INDISPONÍVEIS",
-        "parts": {
-          "oi": null,
-          "taker": null,
-          "funding": null,
-          "technical": 4
-        }
-      }
-    },
-    {
-      "name": "Three Rising Valleys",
-      "family": "REVERSAO",
-      "direction": "BUY",
-      "stage": "PRÉ-ROMPIMENTO",
-      "score": 66,
-      "level": 0.2023,
-      "distanceToBreakoutPct": 7.893,
-      "volumeRatio": 0.84,
-      "obvSlope": -116002.1856643357,
-      "obvConfirm": false,
-      "compression": false,
-      "structure": {
-        "rise1Pct": 0.74,
-        "rise2Pct": 2.14
-      },
-      "market": "CRIPTO",
-      "symbol": "JUPUSDT",
-      "timeframe": "H1",
-      "contextCandles": 96,
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "confluence": 1,
-      "priority": 87,
-      "historical": {
-        "breakout24": 63.7,
-        "avgLead": 6.69,
-        "hit10": 24.3,
-        "hit20": 12.2
-      },
-      "preLeg": {
-        "version": "pre-leg-score-v1",
-        "score": 12,
-        "phase": "OBSERVAÇÃO",
-        "price": 0.1875,
-        "resistance": 0.2023,
-        "support": 0.1873,
-        "distanceToBreakoutPct": 7.893,
-        "compressionRatio": 2.022,
-        "volumeAcceleration": 0.953,
-        "obvLead": false,
-        "obvSlope": -116002.1856643357,
-        "attacks": 2,
-        "higherLows": 1,
-        "rsi": 41.85,
-        "move6Pct": -4.92,
-        "penalty": 0,
-        "parts": {
-          "compression": 0,
-          "obv": 0,
-          "attacks": 8,
-          "volume": 4,
-          "structure": 0,
-          "proximity": 0
-        }
-      },
-      "futures": {
-        "available": false,
-        "oi": null,
-        "oiChangePct": null,
-        "fundingPct": null,
-        "takerBuySellRatio": null,
-        "takerImbalance": null,
-        "source": "binance-usdm"
-      },
-      "futuresValidation": {
-        "score": null,
-        "phase": "DADOS INDISPONÍVEIS",
-        "parts": {
-          "oi": null,
-          "taker": null,
-          "funding": null,
-          "technical": 12
+          "technical": 14
         }
       }
     }
   ],
-  "preLegRadar": [
-    {
-      "version": "pre-leg-score-v1",
-      "score": 57,
-      "phase": "PREPARAÇÃO",
-      "price": 0.1243,
-      "resistance": 0.1328,
-      "support": 0.1202,
-      "distanceToBreakoutPct": 6.838,
-      "compressionRatio": 2.053,
-      "volumeAcceleration": 1.37,
-      "obvLead": true,
-      "obvSlope": 1587269.5081118876,
-      "attacks": 3,
-      "higherLows": 3,
-      "rsi": 52.65,
-      "move6Pct": -3.34,
-      "penalty": 0,
-      "parts": {
-        "compression": 0,
-        "obv": 20,
-        "attacks": 14,
-        "volume": 15,
-        "structure": 8,
-        "proximity": 0
-      },
-      "market": "CRIPTO",
-      "symbol": "ENAUSDT",
-      "timeframe": "H1",
-      "createdAt": "2027-01-01T22:00:00.000Z",
-      "futures": {
-        "available": false,
-        "oi": null,
-        "oiChangePct": null,
-        "fundingPct": null,
-        "takerBuySellRatio": null,
-        "takerImbalance": null,
-        "source": "binance-usdm"
-      },
-      "futuresValidation": {
-        "score": null,
-        "phase": "DADOS INDISPONÍVEIS",
-        "parts": {
-          "oi": null,
-          "taker": null,
-          "funding": null,
-          "technical": 57
-        }
-      }
-    }
-  ],
+  "preLegRadar": [],
   "earlyLegMotorVersion": "early-leg-motor-v1",
   "earlyLegMotorRadar": [],
   "stats": {
